@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { MANTRAS } from '../../data/siteData';
+---
+
+<BaseLayout
+  title="我的 5 条 AI 协作心法：为什么 AI 工具不值钱"
+  description="思维重组、不欠认知债、Q1-Q4 四问拆解法、笔记体系驱动与钩子结构化——七个月高强度 AI 实战沉淀的核心判断准绳。"
+  activeNav="writing"
+>
+  <article class="section-tight">
+    <div class="container-narrow">
+      <a href="/writing/" class="link-arrow" style="margin-bottom: 18px;">← 返回专栏列表</a>
+      <div class="mono" style="font-size: 12.5px; color: var(--fg-muted); display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
+        <span class="tag tag-brass">认知与方法论</span>
+        <span>2026-11-18 · 约 6 分钟</span>
+      </div>
+      <h1 class="serif" style="font-size: clamp(28px, 4vw, 38px); line-height: 1.28; margin: 0 0 24px;">
+        我的 5 条 AI 协作心法：为什么 AI 工具不值钱，且不该靠 Prompt 驯化
+      </h1>
+
+      <div class="prose">
+        <p>
+          过去七个月，我几乎把所有主流编程与通用 Agent（Codex、Claude Code、Antigravity、Cursor 等）都在真实工作和副业项目里高强度滚过了一遍。折腾完几十个工作流和上百个插件之后，真正沉淀下来、能跨工具长期生效的，不是哪句神奇提示词，而是这 5 条反复被现实打脸又验证过的底层心法。
+        </p>
+
+        {MANTRAS.map((m) => (
+          <section style="margin-top: 28px;">
+            <h2>{m.num} · {m.title}</h2>
+            <p>{m.desc}</p>
+          </section>
+        ))}
+
+        <h2>核心免疫系统：Q1–Q4 四问拆解法</h2>
+        <p>
+          不管是 AI 给出的漂亮表格、公众号爆款方法论，还是职场里看似不容置疑的权威判断，只要涉及非事实性的「你应该 / 最好 / 建议」，我强迫自己（也让所有协作 AI 默认主动）过一遍这四问：
+        </p>
+        <table>
+          <thead>
+            <tr><th>问题</th><th>追问本质</th><th>警惕的伪装</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Q1 原理</strong></td><td>结论是怎么推出来的？定理、实证，还是拍脑袋启发式？</td><td>把临时拼凑的二分法包装成真理</td></tr>
+            <tr><td><strong>Q2 前提</strong></td><td>成立的隐含假设是什么？目标稳定吗？带宽够吗？</td><td>藏起适用条件，假装放之四海而皆准</td></tr>
+            <tr><td><strong>Q3 失效</strong></td><td>在什么具体场景下，照着做反而有害？</td><td>只讲高光案例，不披露崩溃边界</td></tr>
+            <tr><td><strong>Q4 动机</strong></td><td>说这话的人/模型有什么偏见或利益（Skin in the game）？</td><td>AI 天然偏爱讨好、给工整叙事和做大框架</td></tr>
+          </tbody>
+        </table>
+
+        <h2>如何判断自己真的跨过了「工具搬运工」阶段？</h2>
+        <blockquote>
+          <p>
+            装了一个新插件，<strong>不是</strong>思维重组；写了一段 Prompt 让 AI 替你写完周报，<strong>不一定</strong>是思维重组。真正发生的信号只有四个：你能用大白话讲清原本靠术语遮盖的概念、你做了一个跟以前不同的关键判断、你能预判变量改变后结果怎么变、以及你能一眼拆出同类工具的暗箱边界。
+          </p>
+        </blockquote>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

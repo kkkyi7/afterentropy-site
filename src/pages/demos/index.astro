@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="交互实验室 Labs" description="可直接在浏览器体验的工业 APS 排程回放器与离线 PMO 甘特图工具。" activeNav="demos">
+  <section class="section-tight">
+    <div class="container">
+      <span class="eyebrow">Interactive Labs</span>
+      <h1 class="serif page-title">在线交互实验室</h1>
+      <p class="section-desc">
+        不靠截图讲 PPT，直接把做出来的工具放到浏览器里让你亲自点。全部纯前端静态运行，不上传任何用户数据。
+      </p>
+
+      <div class="demo-hero-grid">
+        <div class="card demo-panel">
+          <div class="demo-head mono">
+            <span class="tag tag-emerald">LIVE SIMULATOR</span>
+            <span>APS · 有限产能排程</span>
+          </div>
+          <h2 class="serif">APS 排程规则交互式回放器（通用脱敏版）</h2>
+          <p>
+            模拟一个典型的精密电子工厂（<strong>SMT 贴片 → DIP 插件 → 整机组装</strong>，4 台瓶颈设备，6 张工单含 1 张紧急插单），把黑盒 APS 引擎拆成 <strong>层 → 序 → 批 → 机 → 尾</strong> 五步逐帧回放。
+          </p>
+          <ul class="demo-bullets">
+            <li>支持一键切换 <strong>EDD 交期优先 / 急单冻结插单 / 最小换线成本</strong> 三套策略，实时对比甘特图与换线耗时</li>
+            <li>内置 <strong>「猜引擎会选哪台机器」</strong> 教学模式，揭晓候选设备打分对比表</li>
+            <li>全部为虚构工厂与脱敏工单数据，不含任何真实客户信息</li>
+          </ul>
+          <div class="demo-cta">
+            <a href="/demos/aps-replay/" class="btn btn-primary">立即启动排程回放器 →</a>
+          </div>
+        </div>
+
+        <div class="card demo-panel">
+          <div class="demo-head mono">
+            <span class="tag tag-emerald">LIVE WEB APP</span>
+            <span>PMO · React + SheetJS</span>
+          </div>
+          <h2 class="serif">离线 PMO 项目实施主计划与甘特图</h2>
+          <p>
+            写给项目经理与实施顾问的零后端工具：支持 Excel 模板双向导入导出、多级 WBS 联动、拖拽式甘特图排期、中国法定节假日工作日历推算与内置风险规则检查。
+          </p>
+          <ul class="demo-bullets">
+            <li>已内置完整示范项目，打开即可编辑任务、切换里程碑与甘特视图</li>
+            <li>支持导入你自己的 Excel 项目表，所有运算均在本地浏览器完成</li>
+            <li>源码已在 GitHub 开源：<code>kkkyi7/pmo-offline</code></li>
+          </ul>
+          <div class="demo-cta">
+            <a href="/demos/pmo-viewer/" class="btn btn-primary">打开在线 PMO 工作台 →</a>
+            <a href="https://github.com/kkkyi7/pmo-offline" target="_blank" rel="noopener" class="btn">查看 GitHub 源码</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="oss-section">
+        <h2 class="serif" style="font-size: 24px; margin-bottom: 18px;">更多开源仓库与本地实验</h2>
+        <div class="oss-grid">
+          <a href="https://github.com/kkkyi7/web-intel-bot-v2" target="_blank" rel="noopener" class="card oss-card">
+            <div class="mono oss-lang">Python · Public</div>
+            <h3>web-intel-bot-v2</h3>
+            <p>每日学习与行业信息 Brief Agent，聚焦供应链与 AI 动态定向追踪与单栏简报生成。</p>
+          </a>
+          <a href="https://github.com/kkkyi7/english-coach" target="_blank" rel="noopener" class="card oss-card">
+            <div class="mono oss-lang">HTML · Public</div>
+            <h3>english-coach</h3>
+            <p>轻量级每日 30 分钟英语刻意练习网页工具与打卡内核。</p>
+          </a>
+          <a href="https://github.com/kkkyi7/putaoya-dianshang" target="_blank" rel="noopener" class="card oss-card">
+            <div class="mono oss-lang">Python · Public</div>
+            <h3>putaoya-dianshang</h3>
+            <p>面向欧洲伊比利亚市场的跨境选品情报与多 Agent 内容工作流实验包。</p>
+          </a>
+          <a href="https://github.com/kkkyi7" target="_blank" rel="noopener" class="card oss-card">
+            <div class="mono oss-lang">GitHub Profile</div>
+            <h3>github.com/kkkyi7</h3>
+            <p>查看所有公开仓库、提交记录与工具脚本。</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title { font-size: clamp(32px, 4vw, 44px); margin: 14px 0 8px; }
+  .demo-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+  }
+  @media (max-width: 860px) { .demo-hero-grid { grid-template-columns: 1fr; } }
+  .demo-panel {
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+  }
+  .demo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--fg-muted);
+    margin-bottom: 14px;
+  }
+  .demo-panel h2 { font-size: 23px; margin: 0 0 12px; line-height: 1.3; }
+  .demo-panel p { font-size: 14.5px; color: var(--fg-secondary); margin: 0 0 14px; }
+  .demo-bullets {
+    margin: 0 0 22px;
+    padding-left: 18px;
+    font-size: 14px;
+    color: var(--fg-secondary);
+    flex: 1;
+  }
+  .demo-bullets li { margin-bottom: 8px; }
+  .demo-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .oss-section { margin-top: 56px; padding-bottom: 24px; }
+  .oss-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .oss-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .oss-grid { grid-template-columns: 1fr; } }
+  .oss-card { padding: 20px; display: block; }
+  .oss-lang { font-size: 11.5px; color: var(--brass); margin-bottom: 8px; }
+  .oss-card h3 { font-size: 16.5px; margin: 0 0 8px; font-family: var(--font-mono); }
+  .oss-card p { font-size: 13.5px; color: var(--fg-secondary); margin: 0; line-height: 1.6; }
+</style>

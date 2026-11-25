@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="离线 PMO 甘特图工作台" description="纯前端零后端项目计划与甘特图工作台，支持 Excel 导入与风险规则。" activeNav="demos">
+  <div class="pmo-bar">
+    <div class="container pmo-bar-inner">
+      <div class="pmo-left">
+        <a href="/demos/" class="link-arrow">← 返回实验室</a>
+        <span class="mono pmo-tag">pmo-offline · 浏览器本地运行</span>
+      </div>
+      <div class="pmo-right">
+        <a href="/demos/pmo/index.html" target="_blank" rel="noopener" class="btn btn-sm">新窗口全屏打开 ↗</a>
+        <a href="https://github.com/kkkyi7/pmo-offline" target="_blank" rel="noopener" class="btn btn-sm">GitHub 源码</a>
+      </div>
+    </div>
+  </div>
+  <div class="pmo-frame-wrap">
+    <iframe
+      src="/demos/pmo/index.html"
+      title="离线 PMO 项目计划与甘特图工作台"
+      class="pmo-iframe"
+    ></iframe>
+  </div>
+</BaseLayout>
+
+<style>
+  .pmo-bar {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+    padding: 10px 0;
+  }
+  .pmo-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .pmo-left, .pmo-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pmo-tag {
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  .btn-sm {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .pmo-frame-wrap {
+    width: 100%;
+    height: calc(100vh - 124px);
+    min-height: 640px;
+    background: #fff;
+  }
+  .pmo-iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+</style>

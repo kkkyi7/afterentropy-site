@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ESSAYS } from '../../data/siteData';
+---
+
+<BaseLayout title="深度专栏 Writing" description="Afterentropy 深度专栏：AI 商业影视工程实测、5 条 AI 协作心法与工业多 Agent 反熵增复盘。" activeNav="writing">
+  <section class="section-tight">
+    <div class="container-narrow">
+      <span class="eyebrow">Writing &amp; Field Notes</span>
+      <h1 class="serif" style="font-size: clamp(32px, 4vw, 42px); margin: 14px 0 10px;">深度专栏</h1>
+      <p class="section-desc" style="margin-bottom: 36px;">
+        不搬运新闻，不写「放在谁身上都成立」的正确废话。每一篇都钉死在真实日志、可复现数据与踩过的坑上。
+      </p>
+
+      <div class="writing-list">
+        {ESSAYS.map((e) => (
+          <a href={`/writing/${e.slug}/`} class="card w-item">
+            <div class="w-item-img">
+              <img src={e.image} alt={e.title} loading="lazy" />
+            </div>
+            <div class="w-item-body">
+              <div class="mono w-item-meta">
+                <span class="tag tag-brass">{e.tag}</span>
+                <span>{e.date} · 约 {e.readTime}</span>
+              </div>
+              <h2 class="serif">{e.title}</h2>
+              <p>{e.summary}</p>
+              <span class="link-arrow">阅读全文 →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .writing-list { display: flex; flex-direction: column; gap: 22px; }
+  .w-item {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    overflow: hidden;
+  }
+  @media (max-width: 700px) { .w-item { grid-template-columns: 1fr; } }
+  .w-item-img img { width: 100%; height: 100%; object-fit: cover; min-height: 180px; }
+  .w-item-body { padding: 22px 24px; display: flex; flex-direction: column; }
+  .w-item-meta { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--fg-muted); margin-bottom: 10px; }
+  .w-item-body h2 { font-size: 20px; margin: 0 0 10px; line-height: 1.38; }
+  .w-item-body p { font-size: 14.5px; color: var(--fg-secondary); margin: 0 0 14px; flex: 1; }
+</style>

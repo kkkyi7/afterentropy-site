@@ -1,0 +1,931 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="APS 有限产能排程交互式回放器"
+  description="把黑盒有限产能排程拆解为「层 → 序 → 批 → 机 → 尾」五步可视化交互回放（脱敏通用模拟工厂）。"
+  activeNav="demos"
+>
+  <section class="aps-wrap">
+    <div class="container">
+      <div class="aps-header">
+        <div>
+          <a href="/demos/" class="link-arrow" style="margin-bottom: 10px;">← 返回实验室</a>
+          <h1 class="serif">APS 有限产能排程交互式回放器</h1>
+          <p class="aps-sub">
+            虚构示范工厂 <strong>NovaTech 精密电子（SMT → DIP → 整机组装）</strong> · 把黑盒求解拆成
+            <span class="mono" style="color: var(--brass);">层 → 序 → 批 → 机 → 尾</span> 五维决策单步回放 · 100% 脱敏模拟数据
+          </p>
+        </div>
+        <div class="aps-kpi-row" id="aps-kpis"></div>
+      </div>
+
+      <!-- CONTROL STRIP -->
+      <div class="aps-controls">
+        <div class="ctl-group">
+          <span class="ctl-label">排程策略</span>
+          <div class="seg" id="policy-seg" role="group" aria-label="排程策略">
+            <button type="button" data-policy="edd" aria-pressed="true">EDD 交期优先</button>
+            <button type="button" data-policy="rush" aria-pressed="false">急单冻结插单</button>
+            <button type="button" data-policy="setup" aria-pressed="false">最小换线成本</button>
+          </div>
+        </div>
+
+        <div class="ctl-group">
+          <span class="ctl-label">单步回放</span>
+          <button type="button" class="cbtn" id="btn-reset">⏮ 重置</button>
+          <button type="button" class="cbtn" id="btn-prev">◀ 上一步</button>
+          <button type="button" class="cbtn cbtn-primary" id="btn-next">下一步 ▶</button>
+          <button type="button" class="cbtn" id="btn-auto">▶ 自动播放</button>
+          <button type="button" class="cbtn" id="btn-all">⏭ 全部排完</button>
+        </div>
+
+        <label class="quiz-toggle">
+          <input type="checkbox" id="chk-quiz" />
+          <span>🎯 交互挑战：先猜引擎选哪台设备</span>
+        </label>
+      </div>
+
+      <!-- MAIN LAYOUT -->
+      <div class="aps-grid">
+        <!-- LEFT: DECISION REPLAY CARD -->
+        <div class="aps-left">
+          <div class="panel">
+            <div class="prog-head">
+              <span class="mono prog-num" id="prog-num">0 / 15</span>
+              <span class="mono prog-policy" id="prog-policy">策略：EDD 交期优先</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+            <div class="quiz-score mono" id="quiz-score" hidden>猜机台战绩：0 / 0</div>
+          </div>
+
+          <div class="panel decision-card" id="decision-card"></div>
+
+          <div class="panel legend-card">
+            <h3 class="mono">五字排程拆解框架</h3>
+            <ol class="five-steps">
+              <li><strong>层（BOM 层级）</strong>：先满足前道半成品（SMT → DIP → ASM），锁死工艺前后序。</li>
+              <li><strong>序（优先级）</strong>：决定哪张订单先抢资源（交期 EDD、急单权重或同型号聚类）。</li>
+              <li><strong>批（齐套/冻结）</strong>：校验物料到货释放时间与车间 4 小时冻结区约束。</li>
+              <li><strong>机（候选选机）</strong>：逐台算「设备就绪 + 换线清洗 + 加工耗时」，挑综合最优。</li>
+              <li><strong>尾（交期/尾差）</strong>：核对完工时刻与承诺交期，标红延期风险与瓶颈负载。</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- RIGHT: GANTT BOARD -->
+        <div class="aps-right">
+          <div class="panel gantt-panel">
+            <div class="gantt-top">
+              <div>
+                <h2 class="serif" style="font-size: 19px; margin: 0;">设备有限产能甘特图（小时刻度 · Day 1 08:00 起算）</h2>
+                <p style="margin: 3px 0 0; font-size: 12.5px; color: var(--fg-muted);">
+                  斜纹阴影 = 换线准备时间（同型号连续加工可省去换线） · 点击任意工序块可跳转查看该步决策理由
+                </p>
+              </div>
+              <div class="gantt-legend mono">
+                <span><i class="sw-dot" style="background:#3b82f6"></i>A型控制器</span>
+                <span><i class="sw-dot" style="background:#10b981"></i>B型传感器</span>
+                <span><i class="sw-dot" style="background:#f59e0b"></i>C型电源板</span>
+                <span><i class="sw-dot" style="background:#ef4444"></i>URG 急单</span>
+              </div>
+            </div>
+
+            <div class="gantt-scroll">
+              <div class="gantt-board" id="gantt-board"></div>
+            </div>
+
+            <div class="order-summary">
+              <h3 class="mono">工单交期达成表（按当前策略实时结算）</h3>
+              <div class="tbl-wrap">
+                <table class="ord-tbl mono" id="order-table"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      // 100% fictionalized precision-electronics factory dataset (NovaTech Precision)
+      const MACHINES = [
+        { id: 'SMT-01', stage: 'SMT', label: 'SMT-01 高速贴片线', speed: 1.0, initFamily: 'A' },
+        { id: 'SMT-02', stage: 'SMT', label: 'SMT-02 柔性贴片线', speed: 1.15, initFamily: 'B' },
+        { id: 'DIP-01', stage: 'DIP', label: 'DIP-01 波峰焊插件线', speed: 1.0, initFamily: 'A' },
+        { id: 'ASM-01', stage: 'ASM', label: 'ASM-01 整机组装测试', speed: 1.0, initFamily: 'A' },
+      ];
+
+      const FAMILY_COLOR = {
+        A: '#3b82f6',
+        B: '#10b981',
+        C: '#f59e0b',
+        URG: '#ef4444',
+      };
+
+      const FAMILY_NAME = {
+        A: 'A型工业控制器',
+        B: 'B型光电传感器',
+        C: 'C型稳压电源板',
+      };
+
+      const ORDERS = [
+        { id: 'ORD-101', family: 'A', qty: 400, release: 0, due: 11, priority: 2, rush: false, ops: [
+          { stage: 'SMT', baseDur: 3.0, setupDiff: 1.5 },
+          { stage: 'DIP', baseDur: 2.0, setupDiff: 1.0 },
+          { stage: 'ASM', baseDur: 2.5, setupDiff: 0.5 },
+        ]},
+        { id: 'ORD-102', family: 'B', qty: 300, release: 0, due: 12, priority: 2, rush: false, ops: [
+          { stage: 'SMT', baseDur: 2.5, setupDiff: 1.5 },
+          { stage: 'DIP', baseDur: 2.0, setupDiff: 1.0 },
+          { stage: 'ASM', baseDur: 2.0, setupDiff: 0.5 },
+        ]},
+        { id: 'ORD-103', family: 'A', qty: 350, release: 1, due: 16, priority: 3, rush: false, ops: [
+          { stage: 'SMT', baseDur: 2.5, setupDiff: 1.5 },
+          { stage: 'DIP', baseDur: 1.5, setupDiff: 1.0 },
+          { stage: 'ASM', baseDur: 2.0, setupDiff: 0.5 },
+        ]},
+        { id: 'ORD-104', family: 'C', qty: 500, release: 2, due: 17, priority: 3, rush: false, ops: [
+          { stage: 'SMT', baseDur: 3.5, setupDiff: 2.0 },
+          { stage: 'DIP', baseDur: 2.0, setupDiff: 1.2 },
+          { stage: 'ASM', baseDur: 2.5, setupDiff: 0.5 },
+        ]},
+        { id: 'URG-901', family: 'C', qty: 200, release: 3, due: 11.5, priority: 1, rush: true, ops: [
+          { stage: 'SMT', baseDur: 2.0, setupDiff: 1.5 },
+          { stage: 'DIP', baseDur: 1.5, setupDiff: 1.0 },
+          { stage: 'ASM', baseDur: 1.5, setupDiff: 0.5 },
+        ]},
+      ];
+
+      const POLICY_META = {
+        edd: {
+          name: 'EDD 最早交期优先',
+          desc: '严格按交期（Due Date）从早到晚排队，保证大多数常规订单准时，但急单若晚于冻结释放点会被普通单堵住。',
+        },
+        rush: {
+          name: '急单冻结区插单',
+          desc: '给 URG-901 最高调度权重，允许在 Day1 11:00（物料齐套且越过 3h 车间冻结区）后立刻抢占空闲机台，保住 VIP 急单交期。',
+        },
+        setup: {
+          name: '最小换线成本优先',
+          desc: '把同家族物料（A/B/C）聚批连续加工，大幅压低贴片换料与波峰焊温区切换损耗，提高设备有效稼动率。',
+        },
+      };
+
+      const TOTAL_HOURS = 24;
+
+      function fmtHour(h) {
+        const totalMin = Math.round(h * 60);
+        const absMin = 8 * 60 + totalMin;
+        const day = Math.floor(absMin / 1440) + 1;
+        const rem = absMin % 1440;
+        const hh = String(Math.floor(rem / 60)).padStart(2, '0');
+        const mm = String(rem % 60).padStart(2, '0');
+        return `D${day} ${hh}:${mm}`;
+      }
+
+      function runSimulation(policy) {
+        // Order sequence based on policy
+        const seq = [...ORDERS].sort((a, b) => {
+          if (policy === 'rush') {
+            if (a.rush !== b.rush) return a.rush ? -1 : 1;
+            return a.due - b.due;
+          }
+          if (policy === 'setup') {
+            const famOrder = { A: 1, B: 2, C: 3 };
+            if (famOrder[a.family] !== famOrder[b.family]) return famOrder[a.family] - famOrder[b.family];
+            return a.due - b.due;
+          }
+          return a.due - b.due || a.release - b.release;
+        });
+
+        // In rush policy, simulate freezing tasks already started before t=3 on SMT-01/02
+        // Clean deterministic discrete scheduling by order sequence across 3 stages
+        const mState = {};
+        MACHINES.forEach((m) => {
+          mState[m.id] = { freeAt: 0, lastFamily: m.initFamily, blocks: [] };
+        });
+
+        // Build operation queue
+        let opQueue = [];
+        if (policy === 'rush') {
+          // Freeze first baseline ops at t=0 (ORD-101 SMT & ORD-102 SMT) then rush URG-901 immediately
+          const baseline = seq.filter((o) => !o.rush && o.release === 0);
+          const rushOrd = seq.find((o) => o.rush);
+          const rest = seq.filter((o) => !o.rush && o.release > 0);
+          // Schedule SMT of baseline first (frozen zone), then full URG-901, then finish baseline & rest
+          baseline.forEach((o) => opQueue.push({ order: o, opIdx: 0, reasonTag: '冻结区在制工单锁定' }));
+          if (rushOrd) rushOrd.ops.forEach((_, idx) => opQueue.push({ order: rushOrd, opIdx: idx, reasonTag: 'VIP 急单高优插单' }));
+          baseline.forEach((o) => {
+            opQueue.push({ order: o, opIdx: 1, reasonTag: '常规交期续排' });
+            opQueue.push({ order: o, opIdx: 2, reasonTag: '常规交期续排' });
+          });
+          rest.forEach((o) => o.ops.forEach((_, idx) => opQueue.push({ order: o, opIdx: idx, reasonTag: '按交期顺排' })));
+        } else {
+          seq.forEach((o) => {
+            o.ops.forEach((_, idx) => {
+              opQueue.push({
+                order: o,
+                opIdx: idx,
+                reasonTag: policy === 'setup' ? `同家族 ${o.family} 聚批减换线` : `EDD 交期排序（截止 ${fmtHour(o.due)}）`,
+              });
+            });
+          });
+        }
+
+        const orderPrevEnd = {};
+        const steps = [];
+        let totalSetup = 0;
+        let totalProc = 0;
+
+        opQueue.forEach((item, stepIdx) => {
+          const { order, opIdx, reasonTag } = item;
+          const op = order.ops[opIdx];
+          const prevEnd = opIdx === 0 ? order.release : orderPrevEnd[order.id];
+          const cands = MACHINES.filter((m) => m.stage === op.stage).map((m) => {
+            const st = mState[m.id];
+            const setup = st.lastFamily === order.family ? 0 : op.setupDiff;
+            const proc = Number((op.baseDur * m.speed).toFixed(2));
+            // Setup can start as soon as machine is free; processing waits for both setup end & material/prev-op ready
+            const setupStart = st.freeAt;
+            const setupEnd = Number((setupStart + setup).toFixed(2));
+            const procStart = Math.max(setupEnd, prevEnd);
+            const actualSetupStart = Number((procStart - setup).toFixed(2));
+            const finish = Number((procStart + proc).toFixed(2));
+            return {
+              machineId: m.id,
+              machineLabel: m.label,
+              machineFree: st.freeAt,
+              prevFamily: st.lastFamily,
+              setup,
+              proc,
+              setupStart: actualSetupStart,
+              procStart,
+              finish,
+              score: policy === 'setup' ? finish + setup * 0.8 : finish,
+            };
+          });
+
+          cands.sort((a, b) => a.score - b.score || a.finish - b.finish);
+          const pick = cands[0];
+
+          const block = {
+            stepIdx,
+            orderId: order.id,
+            family: order.family,
+            rush: order.rush,
+            stage: op.stage,
+            opIdx,
+            machineId: pick.machineId,
+            setupStart: pick.setupStart,
+            procStart: pick.procStart,
+            finish: pick.finish,
+            setup: pick.setup,
+            proc: pick.proc,
+            due: order.due,
+            release: order.release,
+            prevEnd,
+          };
+
+          mState[pick.machineId].freeAt = pick.finish;
+          mState[pick.machineId].lastFamily = order.family;
+          mState[pick.machineId].blocks.push(block);
+          orderPrevEnd[order.id] = pick.finish;
+          totalSetup += pick.setup;
+          totalProc += pick.proc;
+
+          const isLastOp = opIdx === order.ops.length - 1;
+          const slack = Number((order.due - pick.finish).toFixed(2));
+
+          steps.push({
+            stepIdx,
+            order,
+            op,
+            opIdx,
+            reasonTag,
+            prevEnd,
+            cands,
+            pick,
+            block,
+            isLastOp,
+            slack,
+          });
+        });
+
+        const orderResults = ORDERS.map((o) => {
+          const fin = orderPrevEnd[o.id];
+          const tardy = Math.max(0, Number((fin - o.due).toFixed(2)));
+          return { ...o, finish: fin, tardy, onTime: tardy === 0 };
+        });
+
+        const makespan = Math.max(...orderResults.map((r) => r.finish));
+        const onTimeCount = orderResults.filter((r) => r.onTime).length;
+        const rushRes = orderResults.find((r) => r.rush);
+
+        return {
+          policy,
+          steps,
+          orderResults,
+          kpis: {
+            onTimeText: `${onTimeCount} / ${ORDERS.length}`,
+            onTimePct: Math.round((onTimeCount / ORDERS.length) * 100),
+            totalSetup: Number(totalSetup.toFixed(1)),
+            makespan: Number(makespan.toFixed(1)),
+            rushStatus: rushRes?.onTime ? `准时 (${fmtHour(rushRes.finish)})` : `延期 +${rushRes?.tardy}h`,
+            rushOnTime: Boolean(rushRes?.onTime),
+          },
+        };
+      }
+
+      // State
+      let currentPolicy = 'edd';
+      let sim = runSimulation(currentPolicy);
+      let cursor = sim.steps.length; // start showing full schedule, user can step back or reset!
+      let autoTimer = null;
+      let quizMode = false;
+      let quizRevealed = true;
+      let quizRight = 0;
+      let quizTotal = 0;
+
+      const els = {
+        kpis: document.getElementById('aps-kpis'),
+        progNum: document.getElementById('prog-num'),
+        progPolicy: document.getElementById('prog-policy'),
+        progFill: document.getElementById('prog-fill'),
+        card: document.getElementById('decision-card'),
+        board: document.getElementById('gantt-board'),
+        orderTbl: document.getElementById('order-table'),
+        quizChk: document.getElementById('chk-quiz'),
+        quizScore: document.getElementById('quiz-score'),
+        btnAuto: document.getElementById('btn-auto'),
+      };
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          if (els.btnAuto) els.btnAuto.textContent = '▶ 自动播放';
+        }
+      }
+
+      function renderKPIs() {
+        const k = sim.kpis;
+        els.kpis.innerHTML = `
+          <div class="kpi-box">
+            <span class="mono kpi-lab">订单准时率</span>
+            <strong class="mono ${k.onTimePct === 100 ? 'good' : 'warn'}">${k.onTimeText} (${k.onTimePct}%)</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="mono kpi-lab">急单 URG-901</span>
+            <strong class="mono ${k.rushOnTime ? 'good' : 'bad'}">${k.rushStatus}</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="mono kpi-lab">总换线损耗</span>
+            <strong class="mono">${k.totalSetup} h</strong>
+          </div>
+          <div class="kpi-box">
+            <span class="mono kpi-lab">总完工周期</span>
+            <strong class="mono">${k.makespan} h</strong>
+          </div>
+        `;
+      }
+
+      function renderCard() {
+        const total = sim.steps.length;
+        els.progNum.textContent = `${cursor} / ${total}`;
+        els.progPolicy.textContent = `策略：${POLICY_META[currentPolicy].name}`;
+        els.progFill.style.width = `${(cursor / total) * 100}%`;
+        els.quizScore.hidden = !quizMode;
+        els.quizScore.textContent = `猜机台战绩：${quizRight} / ${quizTotal}`;
+
+        if (cursor === 0) {
+          els.card.innerHTML = `
+            <div class="dc-eyebrow mono">READY · 等待单步推演</div>
+            <h2 class="serif">${POLICY_META[currentPolicy].name}</h2>
+            <p class="dc-meta">${POLICY_META[currentPolicy].desc}</p>
+            <p class="dc-meta">点击上方 <strong>「下一步 ▶」</strong> 或 <strong>「▶ 自动播放」</strong>，观察引擎如何一步步落子到 4 台设备上。</p>
+          `;
+          return;
+        }
+
+        const st = sim.steps[cursor - 1];
+        const multiCand = st.cands.length > 1;
+        const needGuess = quizMode && !quizRevealed && multiCand;
+
+        const candRows = st.cands
+          .map((c) => {
+            const isPick = c.machineId === st.pick.machineId;
+            return `
+              <tr class="${isPick ? 'pick-row' : ''}">
+                <td class="mono">${c.machineId}${isPick ? ' ★' : ''}</td>
+                <td class="mono">${fmtHour(c.machineFree)}</td>
+                <td class="mono">${c.setup > 0 ? `+${c.setup}h (${c.prevFamily}→${st.order.family})` : '0h (免换线)'}</td>
+                <td class="mono">${c.proc}h</td>
+                <td class="mono">${fmtHour(c.finish)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        const tailBadge = st.isLastOp
+          ? st.slack >= 0
+            ? `<span class="pill good">末道工序 · 提前 ${st.slack}h 达交</span>`
+            : `<span class="pill bad">末道工序 · 延期 ${Math.abs(st.slack)}h</span>`
+          : `<span class="pill">前道完工 → 解锁下道工序</span>`;
+
+        els.card.innerHTML = `
+          <div class="dc-eyebrow mono">
+            <span>STEP ${cursor} / ${total}</span>
+            <span class="pill ${st.order.rush ? 'bad' : 'key'}">${st.order.id} · ${st.op.stage}</span>
+            ${tailBadge}
+          </div>
+          <h2 class="serif">${st.order.id}（${FAMILY_NAME[st.order.family]} · ${st.order.qty} 件）</h2>
+          <p class="dc-meta">调度理由：<strong>${st.reasonTag}</strong></p>
+
+          <dl class="dc-facts">
+            <dt>① 层 · 工艺约束</dt>
+            <dd>第 ${st.opIdx + 1}/3 道工序（<strong>${st.op.stage}</strong>），前道/齐套最早开工：<span class="mono">${fmtHour(st.prevEnd)}</span></dd>
+            <dt>② 序 · 交期目标</dt>
+            <dd>客户承诺交期 <span class="mono">${fmtHour(st.order.due)}</span>${st.order.rush ? '（VIP 急单）' : ''}</dd>
+            <dt>③ 批 · 换线规则</dt>
+            <dd>同型号连续加工换线 <span class="mono">0h</span>；跨型号切换需 <span class="mono">+${st.op.setupDiff}h</span></dd>
+          </dl>
+
+          ${
+            needGuess
+              ? `
+            <div class="quiz-box">
+              <div class="quiz-prompt">🎯 第 ④ 步选机挑战：以下哪台设备会被引擎选中？</div>
+              <div class="quiz-btns">
+                ${st.cands
+                  .map(
+                    (c) => `<button type="button" class="cbtn guess-opt mono" data-guess="${c.machineId}">${c.machineId}（当前就绪 ${fmtHour(c.machineFree)} · 上批 ${c.prevFamily}）</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `
+              : `
+            <div class="dc-sec">
+              <h3 class="mono">④ 候选机台打分对比（已选 ${st.pick.machineId}）</h3>
+              <div class="tbl-wrap">
+                <table class="cand-tbl">
+                  <thead>
+                    <tr><th>机台</th><th>就绪</th><th>换线</th><th>加工</th><th>完工</th></tr>
+                  </thead>
+                  <tbody>${candRows}</tbody>
+                </table>
+              </div>
+            </div>
+            <div class="dc-why">
+              <strong>⑤ 决策结论：</strong>落子 <span class="mono">${st.pick.machineId}</span>（${fmtHour(st.pick.procStart)} ~ ${fmtHour(st.pick.finish)}），${
+                st.pick.setup === 0
+                  ? '命中同家族免换线红利，零停机损耗。'
+                  : `虽需换线 ${st.pick.setup}h，但综合完工时刻最优。`
+              }
+            </div>
+          `
+          }
+        `;
+
+        els.card.querySelectorAll('.guess-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const g = btn.getAttribute('data-guess');
+            quizTotal += 1;
+            if (g === st.pick.machineId) quizRight += 1;
+            quizRevealed = true;
+            renderAll();
+          });
+        });
+      }
+
+      function renderGantt() {
+        const visibleSteps = sim.steps.slice(0, quizMode && !quizRevealed ? Math.max(0, cursor - 1) : cursor);
+        const ticks = [];
+        for (let h = 0; h <= TOTAL_HOURS; h += 2) {
+          ticks.push(`<div class="tick mono" style="left:${(h / TOTAL_HOURS) * 100}%">${h}h</div>`);
+        }
+
+        const rowsHtml = MACHINES.map((m) => {
+          const blocks = visibleSteps
+            .filter((s) => s.block.machineId === m.id)
+            .map((s) => {
+              const b = s.block;
+              const isActive = s.stepIdx === cursor - 1;
+              const col = b.rush ? FAMILY_COLOR.URG : FAMILY_COLOR[b.family];
+              const setupHtml =
+                b.setup > 0
+                  ? `<div class="g-setup" style="left:${(b.setupStart / TOTAL_HOURS) * 100}%;width:${(b.setup / TOTAL_HOURS) * 100}%;" title="换线准备 ${b.setup}h"></div>`
+                  : '';
+              return `
+                ${setupHtml}
+                <button
+                  type="button"
+                  class="g-block ${isActive ? 'active' : ''}"
+                  data-step="${s.stepIdx + 1}"
+                  style="left:${(b.procStart / TOTAL_HOURS) * 100}%;width:${(b.proc / TOTAL_HOURS) * 100}%;--blk:${col};"
+                  title="${b.orderId} (${b.stage}) ${fmtHour(b.procStart)}~${fmtHour(b.finish)}"
+                >
+                  <span class="mono">${b.orderId}</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="g-row">
+              <div class="g-label">
+                <strong class="mono">${m.id}</strong>
+                <span>${m.label.replace(m.id + ' ', '')}</span>
+              </div>
+              <div class="g-track">
+                <div class="freeze-zone" style="width:${(3 / TOTAL_HOURS) * 100}%" title="3h 车间冻结区"></div>
+                ${blocks}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        els.board.innerHTML = `
+          <div class="g-axis">
+            <div class="g-label mono" style="color:var(--fg-muted);font-size:11px;">设备 / 小时轴</div>
+            <div class="g-ticks">${ticks.join('')}</div>
+          </div>
+          ${rowsHtml}
+        `;
+
+        els.board.querySelectorAll('.g-block').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            stopAuto();
+            cursor = Number(btn.getAttribute('data-step'));
+            quizRevealed = true;
+            renderAll();
+          });
+        });
+      }
+
+      function renderOrderTable() {
+        const rows = sim.orderResults
+          .map(
+            (o) => `
+          <tr>
+            <td><strong>${o.id}</strong> ${o.rush ? '<span class="pill bad">急单</span>' : ''}</td>
+            <td>${FAMILY_NAME[o.family]}</td>
+            <td>${fmtHour(o.release)}</td>
+            <td>${fmtHour(o.due)}</td>
+            <td>${fmtHour(o.finish)}</td>
+            <td>${o.onTime ? '<span class="good">✓ 准时</span>' : `<span class="bad">✗ 延期 +${o.tardy}h</span>`}</td>
+          </tr>
+        `
+          )
+          .join('');
+        els.orderTbl.innerHTML = `
+          <thead><tr><th>工单</th><th>产品家族</th><th>齐套释放</th><th>承诺交期</th><th>排程完工</th><th>达交状态</th></tr></thead>
+          <tbody>${rows}</tbody>
+        `;
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderCard();
+        renderGantt();
+        renderOrderTable();
+      }
+
+      // Bindings
+      document.querySelectorAll('#policy-seg button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAuto();
+          document.querySelectorAll('#policy-seg button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
+          currentPolicy = btn.getAttribute('data-policy');
+          sim = runSimulation(currentPolicy);
+          cursor = quizMode ? 1 : sim.steps.length;
+          quizRevealed = !quizMode;
+          renderAll();
+        });
+      });
+
+      document.getElementById('btn-reset')?.addEventListener('click', () => {
+        stopAuto();
+        cursor = 0;
+        quizRevealed = true;
+        renderAll();
+      });
+      document.getElementById('btn-prev')?.addEventListener('click', () => {
+        stopAuto();
+        if (cursor > 0) cursor -= 1;
+        quizRevealed = true;
+        renderAll();
+      });
+      document.getElementById('btn-next')?.addEventListener('click', () => {
+        stopAuto();
+        if (cursor < sim.steps.length) {
+          cursor += 1;
+          quizRevealed = !quizMode;
+          renderAll();
+        }
+      });
+      document.getElementById('btn-all')?.addEventListener('click', () => {
+        stopAuto();
+        cursor = sim.steps.length;
+        quizRevealed = true;
+        renderAll();
+      });
+      els.btnAuto?.addEventListener('click', () => {
+        if (autoTimer) {
+          stopAuto();
+          return;
+        }
+        if (cursor >= sim.steps.length) cursor = 0;
+        quizMode = false;
+        if (els.quizChk) els.quizChk.checked = false;
+        quizRevealed = true;
+        els.btnAuto.textContent = '⏸ 暂停播放';
+        autoTimer = setInterval(() => {
+          if (cursor < sim.steps.length) {
+            cursor += 1;
+            renderAll();
+          } else {
+            stopAuto();
+          }
+        }, 750);
+      });
+
+      els.quizChk?.addEventListener('change', (e) => {
+        stopAuto();
+        quizMode = e.target.checked;
+        quizRight = 0;
+        quizTotal = 0;
+        cursor = quizMode ? 1 : sim.steps.length;
+        quizRevealed = !quizMode;
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .aps-wrap { padding: 28px 0 64px; }
+  .aps-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .aps-header h1 { font-size: clamp(26px, 3.2vw, 34px); margin: 0 0 6px; }
+  .aps-sub { margin: 0; font-size: 14px; color: var(--fg-secondary); }
+  .aps-kpi-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .aps-kpi-row :global(.kpi-box) {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .aps-kpi-row :global(.kpi-lab) { font-size: 11px; color: var(--fg-muted); }
+  .aps-kpi-row :global(strong) { font-size: 14px; }
+
+  .aps-controls {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+    margin-bottom: 16px;
+  }
+  .ctl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ctl-label { font-size: 12.5px; color: var(--fg-muted); }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--fg-secondary);
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] {
+    background: var(--brass-soft);
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .cbtn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--fg);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .cbtn:hover { border-color: var(--brass-border); color: var(--brass); }
+  .cbtn-primary { background: var(--brass); border-color: var(--brass); color: #100e0a; font-weight: 600; }
+  .cbtn-primary:hover { background: #e1b269; color: #100e0a; }
+  .quiz-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--fg-secondary);
+    cursor: pointer;
+    margin-left: auto;
+  }
+
+  .aps-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .aps-grid { grid-template-columns: 1fr; } }
+  .aps-left { display: flex; flex-direction: column; gap: 14px; }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .prog-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .prog-num { font-size: 19px; font-weight: 600; color: var(--brass); }
+  .prog-policy { font-size: 12px; color: var(--fg-muted); }
+  .prog-bar { height: 5px; background: var(--bg-elevated); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--brass); transition: width 0.2s; }
+  .quiz-score { margin-top: 10px; font-size: 12.5px; color: var(--emerald); }
+
+  .decision-card :global(.dc-eyebrow) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--fg-muted);
+    margin-bottom: 8px;
+  }
+  .decision-card :global(h2) { font-size: 18px; margin: 0 0 6px; }
+  .decision-card :global(.dc-meta) { font-size: 13.5px; color: var(--fg-secondary); margin: 0 0 12px; }
+  .decision-card :global(.dc-facts) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    font-size: 13px;
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-elevated);
+  }
+  .decision-card :global(dt) { color: var(--brass); font-weight: 600; }
+  .decision-card :global(dd) { margin: 0; color: var(--fg-secondary); }
+  .decision-card :global(.dc-sec h3) { font-size: 12px; color: var(--fg-muted); margin: 0 0 6px; }
+  .decision-card :global(.cand-tbl) { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .decision-card :global(.cand-tbl th), .decision-card :global(.cand-tbl td) {
+    text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border);
+  }
+  .decision-card :global(.cand-tbl th) { color: var(--fg-muted); font-weight: 500; }
+  .decision-card :global(.pick-row td) { color: var(--brass); font-weight: 600; background: var(--brass-soft); }
+  .decision-card :global(.dc-why) {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--brass);
+    background: var(--brass-soft);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+  }
+  .decision-card :global(.quiz-box) {
+    border-top: 1px dashed var(--border-strong);
+    padding-top: 12px;
+  }
+  .decision-card :global(.quiz-prompt) { font-size: 13.5px; font-weight: 600; color: var(--brass); margin-bottom: 8px; }
+  .decision-card :global(.quiz-btns) { display: flex; flex-direction: column; gap: 8px; }
+
+  .legend-card h3 { font-size: 12px; color: var(--brass); margin: 0 0 10px; letter-spacing: 0.05em; }
+  .five-steps { margin: 0; padding-left: 18px; font-size: 13px; color: var(--fg-secondary); }
+  .five-steps li { margin-bottom: 6px; }
+  .five-steps strong { color: var(--fg); }
+
+  /* Gantt */
+  .gantt-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .gantt-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--fg-secondary); }
+  .sw-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+
+  .gantt-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .gantt-board { min-width: 640px; }
+  .gantt-board :global(.g-axis), .gantt-board :global(.g-row) {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .gantt-board :global(.g-axis) { padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+  .gantt-board :global(.g-ticks) { position: relative; height: 18px; }
+  .gantt-board :global(.tick) { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--fg-muted); }
+  .gantt-board :global(.g-row) { margin-bottom: 10px; }
+  .gantt-board :global(.g-label) { display: flex; flex-direction: column; line-height: 1.3; }
+  .gantt-board :global(.g-label strong) { font-size: 13px; }
+  .gantt-board :global(.g-label span) { font-size: 11.5px; color: var(--fg-muted); }
+  .gantt-board :global(.g-track) {
+    position: relative;
+    height: 44px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .gantt-board :global(.freeze-zone) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(212, 163, 89, 0.06),
+      rgba(212, 163, 89, 0.06) 5px,
+      transparent 5px,
+      transparent 10px
+    );
+    border-right: 1px dashed rgba(212, 163, 89, 0.45);
+  }
+  .gantt-board :global(.g-setup) {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.16),
+      rgba(255, 255, 255, 0.16) 4px,
+      rgba(255, 255, 255, 0.04) 4px,
+      rgba(255, 255, 255, 0.04) 8px
+    );
+    border: 1px dashed var(--border-strong);
+    border-radius: 4px 0 0 4px;
+  }
+  .gantt-board :global(.g-block) {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    background: color-mix(in srgb, var(--blk) 26%, var(--bg-card));
+    border: 1.5px solid var(--blk);
+    border-radius: 6px;
+    color: var(--fg);
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .gantt-board :global(.g-block:hover) { transform: scaleY(1.06); z-index: 3; }
+  .gantt-board :global(.g-block.active) {
+    box-shadow: 0 0 0 2px var(--brass), 0 0 18px rgba(212, 163, 89, 0.45);
+    z-index: 4;
+  }
+
+  .order-summary { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .order-summary h3 { font-size: 12.5px; color: var(--fg-muted); margin: 0 0 10px; }
+  .tbl-wrap { overflow-x: auto; }
+  .ord-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .ord-tbl :global(th), .ord-tbl :global(td) {
+    text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .ord-tbl :global(th) { color: var(--fg-muted); font-weight: 500; }
+
+  :global(.pill) {
+    display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px;
+    font-size: 11px; border: 1px solid var(--border-strong); color: var(--fg-secondary);
+  }
+  :global(.pill.good), :global(.good) { color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 40%, transparent); }
+  :global(.pill.bad), :global(.bad) { color: var(--crimson); border-color: color-mix(in srgb, var(--crimson) 45%, transparent); }
+  :global(.pill.key), :global(.warn) { color: var(--brass); border-color: var(--brass-border); }
+</style>

@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MANTRAS } from '../data/siteData';
+---
+
+<BaseLayout title="关于 About" description="关于 Afterentropy 与 KIzty：工业供应链 APS/MRP 解决方案顾问 × AI 原生创造者。" activeNav="about">
+  <section class="section-tight">
+    <div class="container-narrow">
+      <span class="eyebrow">About · Afterentropy</span>
+      <h1 class="serif" style="font-size: clamp(32px, 4vw, 44px); margin: 14px 0 18px; line-height: 1.22;">
+        你好，我是 KIzty
+      </h1>
+
+      <div class="prose">
+        <p>
+          今年 24 岁，一名扎根 <strong>工业供应链 APS / MRP 高级计划与排程</strong> 领域的解决方案实践者，同时也是高频折腾多 Agent 协作、开源音画大模型与独立网页工具的 AI 原生创造者。
+        </p>
+        <p>
+          这个站点叫 <strong>Afterentropy（熵增之后）</strong>。物理世界里熵总是在自发增加——工厂里散落十几张口径打架的 Excel 表、硬盘里堆满试过一次就吃灰的 AI 工具、脑子里模糊飘忽的直觉。我喜欢做的事情，就是用代码、模型和结构化思考，把这些高熵的混沌重新拧成能跑、能看、能交付的清晰系统。
+        </p>
+
+        <h2>我长期专注的两条线</h2>
+        <ul>
+          <li><strong>工业供应链 × AI 工程化</strong>：覆盖离散制造、快消多基地、新能源与流程行业的排程建模、脏数据自动化体检、Schema 保真校验与交互式排程回放可视化。</li>
+          <li><strong>AI 商业影视与独立创作</strong>：用低成本云端 GPU（Colab L4）打通 Blender 3D 光追 + MiniMax H3 / Pika 等开源大模型出片链路；同步以 <strong>Zenthy</strong> 身份持续打磨生活小物件科普动画与视觉 IP。</li>
+        </ul>
+
+        <h2>本站技术与隐私声明</h2>
+        <ul>
+          <li><strong>零客户泄密原则</strong>：本站所有工业供应链案例、方法论与交互模拟器均经过严格脱敏或采用完全虚构示范数据，不公开任何真实客户名称、原始业务表与商业参数。</li>
+          <li><strong>极简零运维架构</strong>：Astro 静态编译 + Cloudflare Workers Static Assets 全球边缘托管，源码开放、首屏极速、完全独立于任何个人测试环境。</li>
+        </ul>
+
+        <h2>5 条长期生效的个人准绳</h2>
+        <div class="about-mantras">
+          {MANTRAS.map((m) => (
+            <div class="am-item">
+              <span class="mono am-num">{m.num}</span>
+              <div>
+                <strong>{m.title}</strong>
+                <p style="margin: 4px 0 0; font-size: 14px; color: var(--fg-secondary);">{m.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h2>联系与找到我</h2>
+        <div class="contact-grid">
+          <a href="https://github.com/kkkyi7" target="_blank" rel="noopener" class="card contact-card">
+            <span class="mono">GITHUB</span>
+            <strong>github.com/kkkyi7</strong>
+            <span>开源工具、代码实验与自动化工作流</span>
+          </a>
+          <div class="card contact-card">
+            <span class="mono">XIAOHONGSHU / DOUYIN</span>
+            <strong>Zenthy</strong>
+            <span>「叫不出名字的小东西」科普动画与 AI 实战</span>
+          </div>
+          <a href="mailto:ztianyi180@gmail.com" class="card contact-card">
+            <span class="mono">EMAIL</span>
+            <strong>ztianyi180@gmail.com</strong>
+            <span>供应链 AI 方案交流、内容共创或工作机会</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-mantras {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 18px 0 28px;
+  }
+  .am-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+  .am-num {
+    color: var(--brass);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--brass-soft);
+    border: 1px solid var(--brass-border);
+    flex-shrink: 0;
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+  @media (max-width: 720px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+  }
+  .contact-card span:first-child { font-size: 11px; color: var(--brass); }
+  .contact-card strong { font-size: 15px; color: var(--fg); }
+  .contact-card span:last-child { font-size: 12.5px; color: var(--fg-muted); }
+</style>
