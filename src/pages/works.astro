@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BeforeAfterCompare from '../components/BeforeAfterCompare.astro';
 import { WORKS } from '../data/siteData';
 
 const galleryFrames = [
@@ -20,7 +21,7 @@ const galleryFrames = [
       <span class="eyebrow">Portfolio Archive</span>
       <h1 class="serif page-title">全部精选作品</h1>
       <p class="section-desc">
-        覆盖 AI 商业影视、纯前端可交互工具、严格脱敏后的工业 APS/MRP 方法论与 Zenthy 视觉创作。点击视频卡片可直接有声播放。
+        覆盖 AI 商业影视、纯前端可交互工具、严格脱敏后的工业 APS/MRP 方法论与 Zenthy 视觉创作。悬停视频卡片即可静音预览，点击全屏有声播放。
       </p>
 
       <div class="filter-bar" role="tablist" aria-label="作品分类筛选">
@@ -33,9 +34,10 @@ const galleryFrames = [
 
       <div class="works-grid" id="works-grid">
         {WORKS.map((w) => (
-          <article class="card w-card" data-category={w.category}>
+          <article class="card tilt-card w-card" data-category={w.category} data-hover-video={w.video || undefined}>
             <div class="w-media">
               <img src={w.image} alt={w.title} loading="lazy" />
+              {w.video && <video class="hover-video" muted loop playsinline preload="none"></video>}
               <span class="w-cat mono">{w.categoryLabel}</span>
               {w.video && (
                 <button
@@ -45,7 +47,7 @@ const galleryFrames = [
                   data-modal-src={w.video}
                   data-modal-title={w.title}
                 >
-                  ▶ 播放成片
+                  ▶ 有声播放
                 </button>
               )}
             </div>
@@ -86,10 +88,17 @@ const galleryFrames = [
     </div>
   </section>
 
+  <!-- 3D vs AI INTERACTIVE COMPARE -->
+  <section class="section" style="padding-top: 20px;">
+    <div class="container reveal">
+      <BeforeAfterCompare />
+    </div>
+  </section>
+
   <!-- VISUAL FRAMES GALLERY -->
   <section class="section gallery-band">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head reveal">
         <div>
           <span class="eyebrow">Frame Stills &amp; Contact Sheets</span>
           <h2>高清静帧与分镜接触表</h2>
@@ -99,7 +108,7 @@ const galleryFrames = [
       <div class="stills-grid">
         {galleryFrames.map((f) => (
           <button
-            class="still-card"
+            class="still-card card"
             type="button"
             data-modal-type="image"
             data-modal-src={f.src}
@@ -115,19 +124,27 @@ const galleryFrames = [
 
   <script is:inline>
     (() => {
-      const buttons = document.querySelectorAll('.filter-pill');
-      const cards = document.querySelectorAll('#works-grid .w-card');
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          buttons.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          const cat = btn.getAttribute('data-filter');
-          cards.forEach((c) => {
-            const match = cat === 'all' || c.getAttribute('data-category') === cat;
-            c.style.display = match ? '' : 'none';
+      const bindFilters = () => {
+        const bar = document.querySelector('.filter-bar');
+        if (!bar || bar.dataset.bound) return;
+        bar.dataset.bound = '1';
+        const buttons = bar.querySelectorAll('.filter-pill');
+        const cards = document.querySelectorAll('#works-grid .w-card');
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buttons.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            window.__aeAudio?.play('tick');
+            const cat = btn.getAttribute('data-filter');
+            cards.forEach((c) => {
+              const match = cat === 'all' || c.getAttribute('data-category') === cat;
+              c.style.display = match ? '' : 'none';
+            });
           });
         });
-      });
+      };
+      document.addEventListener('astro:page-load', bindFilters);
+      bindFilters();
     })();
   </script>
 </BaseLayout>
@@ -186,6 +203,7 @@ const galleryFrames = [
     position: absolute;
     top: 12px;
     left: 12px;
+    z-index: 3;
     font-size: 11px;
     padding: 3px 10px;
     border-radius: 999px;
@@ -197,6 +215,7 @@ const galleryFrames = [
     position: absolute;
     right: 12px;
     bottom: 12px;
+    z-index: 3;
     font-size: 12px;
     padding: 6px 12px;
     border-radius: 999px;
@@ -248,16 +267,11 @@ const galleryFrames = [
   @media (max-width: 960px) { .stills-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 520px) { .stills-grid { grid-template-columns: 1fr; } }
   .still-card {
-    border: 1px solid var(--border);
-    background: var(--bg-card);
     border-radius: var(--radius-md);
-    overflow: hidden;
     padding: 0;
     text-align: left;
     cursor: pointer;
-    transition: border-color 0.2s, transform 0.2s;
   }
-  .still-card:hover { border-color: var(--brass-border); transform: translateY(-2px); }
   .still-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
   .still-cap {
     display: block;

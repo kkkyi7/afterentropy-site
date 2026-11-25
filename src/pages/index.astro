@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BeforeAfterCompare from '../components/BeforeAfterCompare.astro';
 import { METRICS, WORKS, ESSAYS, MANTRAS } from '../data/siteData';
 
 const featuredWorks = WORKS.slice(0, 4);
@@ -16,7 +17,7 @@ const featuredWorks = WORKS.slice(0, 4);
         </span>
         <h1 class="serif hero-title">
           熵增之后，<br />
-          把混沌重组为<span class="text-brass">秩序与作品</span>。
+          把混沌重组为<span class="text-brass" data-scramble-target>秩序与作品</span>。
         </h1>
         <p class="hero-lead">
           白天深耕制造业 <strong>APS / MRP 有限产能排程与供应链解决方案</strong>，用 Python 与多 Agent 把几十张混乱业务表洗成可验证的排程模型；晚上把云端 GPU、Blender 光追与开源音画大模型拧成 <strong>商业级短片、科普动画与即开即用的网页工具</strong>。
@@ -32,16 +33,42 @@ const featuredWorks = WORKS.slice(0, 4);
             ▶ 播放《雨夜东京》商业大片
           </button>
           <a href="/demos/aps-replay/" class="btn">体验在线排程回放器 →</a>
+          <button class="btn mono" type="button" data-open-palette="cli" style="font-size: 13px;">&gt;_ 终端</button>
         </div>
-        <div class="hero-meta mono">
-          <span>DOMAIN: afterentropy.win</span>
-          <span>·</span>
-          <span>STACK: Astro · Cloudflare Workers</span>
+
+        <!-- Teenage Engineering style Entropy Hardware Control Deck -->
+        <div class="entropy-deck card" data-entropy-deck>
+          <div class="deck-top mono">
+            <div class="deck-title">
+              <span class="deck-led"></span>
+              <span>ENTROPY FIELD ENGINE</span>
+            </div>
+            <div class="deck-readouts">
+              <span id="entropy-readout" class="deck-val">S = 0.58</span>
+              <span id="entropy-state-badge" class="deck-status">TRANSITION</span>
+            </div>
+          </div>
+          <div class="deck-slider-row">
+            <span class="mono deck-end">0% 秩序</span>
+            <input id="entropy-slider" type="range" min="0" max="100" value="58" aria-label="调节背景粒子熵值" />
+            <span class="mono deck-end">100% 混沌</span>
+          </div>
+          <div class="deck-bottom mono">
+            <div class="deck-btns">
+              <button type="button" id="btn-collapse" class="deck-btn deck-btn-brass">坍缩为秩序</button>
+              <button type="button" id="btn-chaos" class="deck-btn">释放混沌</button>
+            </div>
+            <div class="deck-shapes">
+              <button type="button" class="deck-chip active" data-shape="lattice">LATTICE 晶格</button>
+              <button type="button" class="deck-chip" data-shape="gantt">GANTT 排程波</button>
+              <button type="button" class="deck-chip" data-shape="ae">AE 徽章</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="hero-stage">
-        <div class="cinema-frame">
+        <div class="cinema-frame card tilt-card">
           <div class="cinema-top mono">
             <span class="cinema-rec">● DIRECTOR'S CUT · 16.5S</span>
             <span>BLENDER 4.5 + MINIMAX H3 33B</span>
@@ -109,7 +136,7 @@ const featuredWorks = WORKS.slice(0, 4);
   <section class="metrics-band">
     <div class="container metrics-grid">
       {METRICS.map((m) => (
-        <div class="metric-cell">
+        <div class="metric-cell reveal">
           <div class="metric-val mono">{m.value}</div>
           <div class="metric-label">{m.label}</div>
           <div class="metric-note">{m.note}</div>
@@ -118,25 +145,43 @@ const featuredWorks = WORKS.slice(0, 4);
     </div>
   </section>
 
-  <!-- FEATURED WORKS -->
+  <!-- BEFORE / AFTER 3D vs AI DRAG CURTAIN -->
   <section class="section">
-    <div class="container">
+    <div class="container reveal">
       <div class="section-head">
+        <div>
+          <span class="eyebrow">Interactive Comparison</span>
+          <h2>3D 光追锁死细节 × AI 大模型演活片场</h2>
+          <p class="section-desc">
+            别光看静态宣传图——直接左右拖动下面的对比帘，直观感受单张 Colab L4 上「Blender 4.5 锚点 → 满血 20 步 MiniMax H3 33B 雨夜实拍」的真实跨度。
+          </p>
+        </div>
+        <a href="/writing/colab-leica-cinema/" class="link-arrow">查看完整四模型对比账单 →</a>
+      </div>
+      <BeforeAfterCompare />
+    </div>
+  </section>
+
+  <!-- FEATURED WORKS -->
+  <section class="section" style="padding-top: 16px;">
+    <div class="container">
+      <div class="section-head reveal">
         <div>
           <span class="eyebrow">Selected Works</span>
           <h2>四件最具代表性的作品</h2>
           <p class="section-desc">
-            不放凑数 Demo，不放未脱敏的客户资料。只保留真正跑通闭环、经得起放大审视的代表作。
+            鼠标悬停在视频卡片上可直接动态预览片段；点击卡片边缘感受金属聚光灯与 3D 视差反馈。
           </p>
         </div>
         <a href="/works/" class="link-arrow">查看全部 10 个作品 →</a>
       </div>
 
       <div class="featured-grid">
-        {featuredWorks.map((w, idx) => (
-          <article class={`card work-card ${idx === 0 ? 'work-card-wide' : ''}`}>
+        {featuredWorks.map((w) => (
+          <article class="card tilt-card work-card reveal" data-hover-video={w.video || undefined}>
             <div class="work-thumb">
               <img src={w.image} alt={w.title} loading="lazy" />
+              {w.video && <video class="hover-video" muted loop playsinline preload="none"></video>}
               <span class="work-cat mono">{w.categoryLabel}</span>
               {w.video && (
                 <button
@@ -146,7 +191,7 @@ const featuredWorks = WORKS.slice(0, 4);
                   data-modal-src={w.video}
                   data-modal-title={w.title}
                 >
-                  ▶ 观看视频
+                  ▶ 有声播放
                 </button>
               )}
             </div>
@@ -194,7 +239,7 @@ const featuredWorks = WORKS.slice(0, 4);
   <!-- INTERACTIVE LABS HIGHLIGHT -->
   <section class="section labs-band">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head reveal">
         <div>
           <span class="eyebrow">Interactive Labs</span>
           <h2>点开就能直接玩的在线实验室</h2>
@@ -206,7 +251,7 @@ const featuredWorks = WORKS.slice(0, 4);
       </div>
 
       <div class="labs-grid">
-        <a href="/demos/aps-replay/" class="card lab-card">
+        <a href="/demos/aps-replay/" class="card tilt-card lab-card reveal">
           <div class="lab-top mono">
             <span class="tag tag-emerald">LIVE INTERACTIVE</span>
             <span>/demos/aps-replay</span>
@@ -223,7 +268,7 @@ const featuredWorks = WORKS.slice(0, 4);
           <span class="link-arrow" style="margin-top: 14px;">启动排程回放器 →</span>
         </a>
 
-        <a href="/demos/pmo-viewer/" class="card lab-card">
+        <a href="/demos/pmo-viewer/" class="card tilt-card lab-card reveal">
           <div class="lab-top mono">
             <span class="tag tag-emerald">LIVE WEB APP</span>
             <span>/demos/pmo-viewer</span>
@@ -246,53 +291,65 @@ const featuredWorks = WORKS.slice(0, 4);
   <!-- CREATIVE IP STRIP -->
   <section class="section">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head reveal">
         <div>
           <span class="eyebrow">Creative &amp; Self-Media</span>
           <h2>Zenthy 科普动画与原创视觉 IP</h2>
           <p class="section-desc">
-            在硬核工业与代码之外，持续用「先发出去看真实反馈」的节奏打磨短视频叙事、纸片手作风格与品牌视觉。
+            悬停即可静音预览动效，点击有声全屏观看。持续用真实市场反馈打磨短视频叙事与原创品牌视觉。
           </p>
         </div>
       </div>
       <div class="creative-strip">
         <div
-          class="card creative-tile"
+          class="card tilt-card creative-tile reveal"
           role="button"
           tabindex="0"
+          data-hover-video="/media/zenthy-009.mp4"
           data-modal-type="video"
           data-modal-src="/media/zenthy-009.mp4"
           data-modal-title="Zenthy No.009 科普短视频成片"
         >
-          <img src="/images/zenthy-009.webp" alt="Zenthy No.009" loading="lazy" />
+          <div class="tile-media">
+            <img src="/images/zenthy-009.webp" alt="Zenthy No.009" loading="lazy" />
+            <video class="hover-video" muted loop playsinline preload="none"></video>
+          </div>
           <div class="tile-cap">
             <span class="mono">Zenthy No.009 · ▶ 播放成片</span>
             <strong>纸片手作搞笑科普系列</strong>
           </div>
         </div>
         <div
-          class="card creative-tile"
+          class="card tilt-card creative-tile reveal"
           role="button"
           tabindex="0"
+          data-hover-video="/media/zenthy-stickers.mp4"
           data-modal-type="video"
           data-modal-src="/media/zenthy-stickers.mp4"
           data-modal-title="「Q 版的我」16 枚动态表情包预览"
         >
-          <img src="/images/zenthy-stickers.webp" alt="Q版表情包" loading="lazy" />
+          <div class="tile-media">
+            <img src="/images/zenthy-stickers.webp" alt="Q版表情包" loading="lazy" />
+            <video class="hover-video" muted loop playsinline preload="none"></video>
+          </div>
           <div class="tile-cap">
             <span class="mono">Sticker Pack · ▶ 动态预览</span>
             <strong>「Q 版的我」16 枚 GIF 样品</strong>
           </div>
         </div>
         <div
-          class="card creative-tile"
+          class="card tilt-card creative-tile reveal"
           role="button"
           tabindex="0"
+          data-hover-video="/media/taolizi-promo.mp4"
           data-modal-type="video"
           data-modal-src="/media/taolizi-promo.mp4"
           data-modal-title="桃栗子 TAOLIZI 7 秒 Remotion 品牌宣传片"
         >
-          <img src="/images/taolizi-brand.webp" alt="桃栗子品牌系统" loading="lazy" />
+          <div class="tile-media">
+            <img src="/images/taolizi-brand.webp" alt="桃栗子品牌系统" loading="lazy" />
+            <video class="hover-video" muted loop playsinline preload="none"></video>
+          </div>
           <div class="tile-cap">
             <span class="mono">TAOLIZI IP · ▶ 7s 宣传片</span>
             <strong>桃栗子品牌视觉系统与动效</strong>
@@ -305,7 +362,7 @@ const featuredWorks = WORKS.slice(0, 4);
   <!-- WRITING + MANTRAS -->
   <section class="section writing-band">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head reveal">
         <div>
           <span class="eyebrow">Writing &amp; Thinking</span>
           <h2>深度专栏与实测记录</h2>
@@ -316,7 +373,7 @@ const featuredWorks = WORKS.slice(0, 4);
 
       <div class="essay-grid">
         {ESSAYS.map((e) => (
-          <a href={`/writing/${e.slug}/`} class="card essay-card">
+          <a href={`/writing/${e.slug}/`} class="card tilt-card essay-card reveal">
             <div class="essay-thumb">
               <img src={e.image} alt={e.title} loading="lazy" />
             </div>
@@ -332,7 +389,7 @@ const featuredWorks = WORKS.slice(0, 4);
         ))}
       </div>
 
-      <div class="mantras-box">
+      <div class="mantras-box card reveal">
         <div class="mantras-head">
           <span class="eyebrow">Operating Mantras</span>
           <h3 class="serif">我的 5 条反熵增协作准绳</h3>
@@ -355,17 +412,17 @@ const featuredWorks = WORKS.slice(0, 4);
 
 <style>
   .hero {
-    padding: 56px 0 64px;
+    padding: 46px 0 58px;
   }
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-    gap: 44px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 40px;
     align-items: center;
   }
   @media (max-width: 960px) {
-    .hero { padding: 36px 0 48px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+    .hero { padding: 30px 0 42px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 30px; }
   }
   .pulse-dot {
     width: 7px;
@@ -375,19 +432,19 @@ const featuredWorks = WORKS.slice(0, 4);
     box-shadow: 0 0 10px var(--brass);
   }
   .hero-title {
-    font-size: clamp(36px, 4.8vw, 54px);
+    font-size: clamp(36px, 4.6vw, 52px);
     line-height: 1.18;
     letter-spacing: -0.02em;
-    margin: 20px 0 20px;
+    margin: 18px 0 18px;
   }
   .text-brass {
     color: var(--brass);
   }
   .hero-lead {
-    font-size: 16.5px;
+    font-size: 16px;
     line-height: 1.8;
     color: var(--fg-secondary);
-    margin: 0 0 28px;
+    margin: 0 0 24px;
   }
   .hero-lead strong {
     color: var(--fg);
@@ -396,23 +453,130 @@ const featuredWorks = WORKS.slice(0, 4);
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 22px;
   }
-  .hero-meta {
+
+  /* Entropy Hardware Control Deck (Teenage Engineering vibe) */
+  .entropy-deck {
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+  .deck-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--fg-muted);
+    margin-bottom: 10px;
+  }
+  .deck-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.08em;
+  }
+  .deck-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brass);
+    box-shadow: 0 0 8px var(--brass);
+  }
+  .deck-readouts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .deck-val {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .deck-status {
+    padding: 1px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    font-size: 10px;
+    color: var(--fg-secondary);
+  }
+  .deck-status.order {
+    color: var(--emerald);
+    border-color: color-mix(in srgb, var(--emerald) 45%, transparent);
+    background: var(--emerald-soft);
+  }
+  .deck-status.chaos {
+    color: var(--crimson);
+    border-color: color-mix(in srgb, var(--crimson) 45%, transparent);
+    background: rgba(217, 65, 54, 0.14);
+  }
+  .deck-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+  .deck-end {
+    font-size: 10.5px;
+    color: var(--fg-muted);
+    flex-shrink: 0;
+  }
+  #entropy-slider {
+    flex: 1;
+    appearance: none;
+    height: 6px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--brass), rgba(255, 255, 255, 0.16));
+    outline: none;
+    cursor: ew-resize;
+  }
+  #entropy-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--fg);
+    border: 2.5px solid var(--brass);
+    box-shadow: 0 0 12px rgba(212, 163, 89, 0.65);
+    cursor: grab;
+  }
+  .deck-bottom {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    font-size: 12px;
-    color: var(--fg-muted);
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .deck-btns, .deck-shapes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .deck-btn, .deck-chip {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--fg-secondary);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .deck-btn:hover, .deck-chip:hover, .deck-chip.active {
+    border-color: var(--brass);
+    background: var(--brass-soft);
+    color: var(--brass);
+  }
+  .deck-btn-brass {
+    background: var(--brass-soft);
+    border-color: var(--brass-border);
+    color: var(--brass);
+    font-weight: 600;
   }
 
   /* Cinema Stage */
   .cinema-frame {
-    background: var(--bg-card);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
     box-shadow: var(--shadow-card);
   }
   .cinema-top {
@@ -506,6 +670,7 @@ const featuredWorks = WORKS.slice(0, 4);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     background: var(--bg-elevated);
+    backdrop-filter: blur(10px);
   }
   .metrics-grid {
     display: grid;
@@ -576,6 +741,7 @@ const featuredWorks = WORKS.slice(0, 4);
     position: absolute;
     top: 12px;
     left: 12px;
+    z-index: 3;
     font-size: 11px;
     padding: 3px 10px;
     border-radius: 999px;
@@ -588,6 +754,7 @@ const featuredWorks = WORKS.slice(0, 4);
     position: absolute;
     right: 12px;
     bottom: 12px;
+    z-index: 3;
     font-size: 12px;
     padding: 6px 12px;
     border-radius: 999px;
@@ -718,13 +885,19 @@ const featuredWorks = WORKS.slice(0, 4);
   .creative-tile {
     cursor: pointer;
   }
-  .creative-tile img {
-    width: 100%;
+  .tile-media {
+    position: relative;
     aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #0c0e13;
+  }
+  .tile-media img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     transition: transform 0.35s ease;
   }
-  .creative-tile:hover img {
+  .creative-tile:hover .tile-media img {
     transform: scale(1.04);
   }
   .tile-cap {
@@ -796,9 +969,6 @@ const featuredWorks = WORKS.slice(0, 4);
   }
 
   .mantras-box {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
     padding: 32px;
   }
   .mantras-head h3 {

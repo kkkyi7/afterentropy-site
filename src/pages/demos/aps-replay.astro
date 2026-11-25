@@ -110,6 +110,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   <script is:inline>
     (() => {
+      let activeCleanup = null;
+      const bootAps = () => {
+        if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+        const rootBoard = document.getElementById('gantt-board');
+        if (!rootBoard || rootBoard.dataset.apsBound) return;
+        rootBoard.dataset.apsBound = '1';
+
       // 100% fictionalized precision-electronics factory dataset (NovaTech Precision)
       const MACHINES = [
         { id: 'SMT-01', stage: 'SMT', label: 'SMT-01 高速贴片线', speed: 1.0, initFamily: 'A' },
@@ -600,6 +607,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       document.querySelectorAll('#policy-seg button').forEach((btn) => {
         btn.addEventListener('click', () => {
           stopAuto();
+          window.__aeAudio?.play('toggle');
           document.querySelectorAll('#policy-seg button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
           btn.setAttribute('aria-pressed', 'true');
           currentPolicy = btn.getAttribute('data-policy');
@@ -612,18 +620,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       document.getElementById('btn-reset')?.addEventListener('click', () => {
         stopAuto();
+        window.__aeAudio?.play('tick');
         cursor = 0;
         quizRevealed = true;
         renderAll();
       });
       document.getElementById('btn-prev')?.addEventListener('click', () => {
         stopAuto();
+        window.__aeAudio?.play('tick');
         if (cursor > 0) cursor -= 1;
         quizRevealed = true;
         renderAll();
       });
       document.getElementById('btn-next')?.addEventListener('click', () => {
         stopAuto();
+        window.__aeAudio?.play('tick');
         if (cursor < sim.steps.length) {
           cursor += 1;
           quizRevealed = !quizMode;
@@ -632,6 +643,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       });
       document.getElementById('btn-all')?.addEventListener('click', () => {
         stopAuto();
+        window.__aeAudio?.play('collapse');
         cursor = sim.steps.length;
         quizRevealed = true;
         renderAll();
@@ -649,6 +661,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         autoTimer = setInterval(() => {
           if (cursor < sim.steps.length) {
             cursor += 1;
+            window.__aeAudio?.play('tick');
             renderAll();
           } else {
             stopAuto();
@@ -658,6 +671,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       els.quizChk?.addEventListener('change', (e) => {
         stopAuto();
+        window.__aeAudio?.play('toggle');
         quizMode = e.target.checked;
         quizRight = 0;
         quizTotal = 0;
@@ -667,6 +681,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       });
 
       renderAll();
+      activeCleanup = () => stopAuto();
+      };
+      document.addEventListener('astro:page-load', bootAps);
+      document.addEventListener('astro:before-swap', () => { if (activeCleanup) { activeCleanup(); activeCleanup = null; } });
+      bootAps();
     })();
   </script>
 </BaseLayout>
