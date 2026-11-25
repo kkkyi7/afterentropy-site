@@ -445,8 +445,13 @@ img, video {
 
 .prose th, .prose td {
   text-align: left;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
+  white-space: normal;
+  vertical-align: top;
+}
+
+.prose th {
   white-space: nowrap;
 }
 

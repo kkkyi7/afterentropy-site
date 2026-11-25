@@ -505,7 +505,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         const visibleSteps = sim.steps.slice(0, quizMode && !quizRevealed ? Math.max(0, cursor - 1) : cursor);
         const ticks = [];
         for (let h = 0; h <= TOTAL_HOURS; h += 2) {
-          ticks.push(`<div class="tick mono" style="left:${(h / TOTAL_HOURS) * 100}%">${h}h</div>`);
+          const align = h === 0 ? 'translateX(0)' : h === TOTAL_HOURS ? 'translateX(-100%)' : 'translateX(-50%)';
+          ticks.push(`<div class="tick mono" style="left:${(h / TOTAL_HOURS) * 100}%;transform:${align}">${h}h</div>`);
         }
 
         const rowsHtml = MACHINES.map((m) => {
@@ -519,6 +520,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 b.setup > 0
                   ? `<div class="g-setup" style="left:${(b.setupStart / TOTAL_HOURS) * 100}%;width:${(b.setup / TOTAL_HOURS) * 100}%;" title="换线准备 ${b.setup}h"></div>`
                   : '';
+              const shortLbl = b.proc <= 2.0 ? (b.rush ? 'URG' : b.orderId.replace('ORD-', '#')) : b.orderId;
               return `
                 ${setupHtml}
                 <button
@@ -528,7 +530,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                   style="left:${(b.procStart / TOTAL_HOURS) * 100}%;width:${(b.proc / TOTAL_HOURS) * 100}%;--blk:${col};"
                   title="${b.orderId} (${b.stage}) ${fmtHour(b.procStart)}~${fmtHour(b.finish)}"
                 >
-                  <span class="mono">${b.orderId}</span>
+                  <span class="mono">${shortLbl}</span>
                 </button>
               `;
             })
