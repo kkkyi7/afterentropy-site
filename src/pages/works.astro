@@ -1,283 +1,144 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BeforeAfterCompare from '../components/BeforeAfterCompare.astro';
+import WorksExplorer from '../components/subpages/WorksExplorer';
 import { WORKS } from '../data/siteData';
 
+const newCount = WORKS.filter((w) => w.badge === 'New' || w.badge === 'Updated').length;
+const liveCount = WORKS.filter((w) => w.badge === 'Live').length;
+
 const galleryFrames = [
-  { src: '/images/leica-macro-craft.webp', title: 'Blender 4.5 1080p · 荔枝纹饰皮与手磨露铜自拍拨杆' },
+  { src: '/images/pkg-daoxiangcun.webp', title: '稻香村 · 朱砂御膳双门礼匣（无磁环保纸扣）' },
+  { src: '/images/pkg-wufangzhai.webp', title: '五芳斋 · 箬叶几何折棱提笼与三角粽盒' },
+  { src: '/images/pkg-shendacheng.webp', title: '沈大成 · 江南新青绿圆窗提梁鲜糕匣' },
+  { src: '/images/pkg-dabaitu.webp', title: '大白兔 · 摩登波普立体兔耳提篮' },
+  { src: '/images/kungfupunk-hero.webp', title: '《功夫朋克》巨构黄铜印匣主视觉锚点' },
+  { src: '/images/yuwen-world.webp', title: '余温工坊 · 《茶雾陶土镇》世界观全景 KV' },
+  { src: '/images/yuwen-gudu.webp', title: '余温工坊 · 素陶生灵「咕嘟」三维定妆 KV' },
+  { src: '/images/agent-workbench-light.webp', title: '自用多角色 Agent 协作工作台 · 浅色模式实机界面' },
   { src: '/images/leica-macro-topplate.webp', title: 'Blender 4.5 1080p · 机顶铭文与黄铜快门盘微距' },
-  { src: '/images/leica-macro-lens.webp', title: 'Blender 4.5 1080p · 多层镀膜镜片与散景光追' },
   { src: '/images/leica-h3-raindrop.webp', title: 'MiniMax H3 33B 满血 20 步 · 雨夜东京机顶水珠神镜' },
-  { src: '/images/leica-pika-hd.webp', title: 'Pika H3 Flex 736p HD · 手部水珠与镜片霓虹镀膜' },
   { src: '/images/s16-contact-sheet.webp', title: '《S16：我和朋友的两场决赛》全片 37 镜交付接触表' },
   { src: '/images/zenthy-008.webp', title: 'Zenthy No.008 眉毛 · 纸片手作科普封面' },
-  { src: '/images/zenthy-007.webp', title: 'Zenthy No.007 舌头 · 纸片手作科普封面' },
 ];
 ---
 
-<BaseLayout title="作品集 Works" description="Afterentropy 精选作品集：AI 商业影视、可交互 Web 工具、脱敏工业供应链方法论与视觉 IP。" activeNav="works">
-  <section class="section-tight">
-    <div class="container">
-      <span class="eyebrow">Portfolio Archive</span>
-      <h1 class="serif page-title">全部精选作品</h1>
-      <p class="section-desc">
-        覆盖 AI 商业影视、纯前端可交互工具、严格脱敏后的工业 APS/MRP 方法论与 Zenthy 视觉创作。悬停视频卡片即可静音预览，点击全屏有声播放。
-      </p>
+<BaseLayout
+  title="作品集 Works"
+  description="Afterentropy 全部 16 项精选作品：新国潮老字号包装四部曲、AI 商业影视、桌面与 Web 交互工具、脱敏工业供应链方法论与原创视觉 IP。"
+  activeNav="works"
+>
+  <!-- Page Header Band -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 pt-12 pb-10 sm:px-10 sm:pt-14 sm:pb-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
 
-      <div class="filter-bar" role="tablist" aria-label="作品分类筛选">
-        <button class="filter-pill active" data-filter="all" type="button">全部 ({WORKS.length})</button>
-        <button class="filter-pill" data-filter="cinema" type="button">🎬 AI 影视</button>
-        <button class="filter-pill" data-filter="tools" type="button">🛠️ 交互工具</button>
-        <button class="filter-pill" data-filter="supply-chain" type="button">🏭 工业方法论</button>
-        <button class="filter-pill" data-filter="creative" type="button">🎨 IP 与自媒体</button>
-      </div>
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <span class="eyebrow">Portfolio Archive · {WORKS.length} Works</span>
+          <h1 class="mt-4 mb-3 font-display text-[clamp(32px,4.5vw,48px)] leading-[1.12] font-normal tracking-[-0.025em] text-[var(--foreground)]">
+            全部精选作品档案
+          </h1>
+          <p class="m-0 text-[15px] leading-[1.7] text-[var(--muted-foreground)]">
+            完整收录 <strong class="font-medium text-[var(--foreground)]">{WORKS.length} 项</strong> 跨域交付：涵盖 2026.12 新国潮老字号包装全案、AI 电影预演与商业短片、Windows 原生与浏览器零后端工具、脱敏工业 APS/MRP 方法论与原创 IP 视觉体系。
+          </p>
+        </div>
 
-      <div class="works-grid" id="works-grid">
-        {WORKS.map((w) => (
-          <article class="card tilt-card w-card" data-category={w.category} data-hover-video={w.video || undefined}>
-            <div class="w-media">
-              <img src={w.image} alt={w.title} loading="lazy" />
-              {w.video && <video class="hover-video" muted loop playsinline preload="none"></video>}
-              <span class="w-cat mono">{w.categoryLabel}</span>
-              {w.video && (
-                <button
-                  class="w-play mono"
-                  type="button"
-                  data-modal-type="video"
-                  data-modal-src={w.video}
-                  data-modal-title={w.title}
-                >
-                  ▶ 有声播放
-                </button>
-              )}
-            </div>
-            <div class="w-content">
-              <div class="w-top mono">
-                <span>{w.year}</span>
-                {w.metrics.map((m) => (
-                  <span class="tag tag-brass">{m}</span>
-                ))}
-              </div>
-              <h2 class="serif">{w.title}</h2>
-              <p class="w-sub">{w.subtitle}</p>
-              <p class="w-desc">{w.summary}</p>
-              <div class="w-foot">
-                <div class="w-tags">
-                  {w.tags.map((t) => <span class="tag">{t}</span>)}
-                </div>
-                {w.actionHref && (
-                  w.actionHref.endsWith('.webp') || w.actionHref.endsWith('.mp4') ? (
-                    <button
-                      class="link-arrow btn-text"
-                      type="button"
-                      data-modal-type={w.actionHref.endsWith('.mp4') ? 'video' : 'image'}
-                      data-modal-src={w.actionHref}
-                      data-modal-title={w.title}
-                    >
-                      {w.actionLabel} →
-                    </button>
-                  ) : (
-                    <a href={w.actionHref} class="link-arrow">{w.actionLabel} →</a>
-                  )
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+            <div class="font-mono text-[11px] text-[var(--faint)] uppercase">Total</div>
+            <div class="mt-0.5 font-display text-[22px] leading-tight text-[var(--foreground)]">{WORKS.length}</div>
+          </div>
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+            <div class="font-mono text-[11px] text-[var(--kind-new)] uppercase">2026.12</div>
+            <div class="mt-0.5 font-display text-[22px] leading-tight text-[var(--foreground)]">+{newCount}</div>
+          </div>
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+            <div class="font-mono text-[11px] text-[var(--brand-strong)] uppercase">Live</div>
+            <div class="mt-0.5 font-display text-[22px] leading-tight text-[var(--foreground)]">{liveCount}</div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 3D vs AI INTERACTIVE COMPARE -->
-  <section class="section" style="padding-top: 20px;">
-    <div class="container reveal">
+  <!-- Interactive Works Explorer (React 19 + WebGL2 Liquid Glass) -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
+
+      <WorksExplorer client:only="react" />
+    </div>
+  </section>
+
+  <!-- 3D vs AI Interactive Pipeline Compare -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 py-12 sm:px-10 sm:py-14">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
+
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="eyebrow">3D Lock × AI Cinema</span>
+          <h2 class="mt-3 mb-1.5 font-display text-[clamp(24px,3vw,32px)] leading-tight font-normal tracking-[-0.02em] text-[var(--foreground)]">
+            3D 光追锚点 vs AI 电影实拍对照帘
+          </h2>
+          <p class="m-0 text-[14.5px] text-[var(--muted-foreground)]">
+            左右拖动中间滑杆或使用键盘方向键，直观对比 Blender 4.5 几何锁死与 MiniMax H3 / Pika H3 实拍生成细节。
+          </p>
+        </div>
+        <a href="/writing/colab-leica-cinema/" class="link-arrow">
+          阅读完整 Colab L4 实测账单 →
+        </a>
+      </div>
+
       <BeforeAfterCompare />
     </div>
   </section>
 
-  <!-- VISUAL FRAMES GALLERY -->
-  <section class="section gallery-band">
-    <div class="container">
-      <div class="section-head reveal">
+  <!-- Curated High-Res Stills & Contact Sheets -->
+  <section class="w-full">
+    <div class="rail-shell px-6 py-12 sm:px-10 sm:py-16">
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span class="eyebrow">Frame Stills &amp; Contact Sheets</span>
-          <h2>高清静帧与分镜接触表</h2>
-          <p class="section-desc">点击任意一张可打开高清灯箱查看细节。</p>
+          <span class="eyebrow">Frame Stills &amp; Visual Sheets</span>
+          <h2 class="mt-3 mb-1.5 font-display text-[clamp(24px,3vw,32px)] leading-tight font-normal tracking-[-0.02em] text-[var(--foreground)]">
+            高清静帧、包装渲染与分镜接触表
+          </h2>
+          <p class="m-0 text-[14.5px] text-[var(--muted-foreground)]">
+            点击任意画面即可通过全局灯箱全屏放大查看材质、排版与光影细节。
+          </p>
         </div>
+        <span class="font-mono text-[12px] text-[var(--faint)]">
+          {galleryFrames.length} CURATED STILLS
+        </span>
       </div>
-      <div class="stills-grid">
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {galleryFrames.map((f) => (
           <button
-            class="still-card card"
             type="button"
+            class="press group flex cursor-pointer flex-col overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-0 text-left transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
             data-modal-type="image"
             data-modal-src={f.src}
             data-modal-title={f.title}
           >
-            <img src={f.src} alt={f.title} loading="lazy" />
-            <span class="still-cap">{f.title}</span>
+            <div class="aspect-[16/10] w-full overflow-hidden bg-[var(--stage)]">
+              <img
+                src={f.src}
+                alt={f.title}
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+              />
+            </div>
+            <span class="block border-t border-[var(--border)] px-3.5 py-2.5 text-[12.5px] leading-snug text-[var(--muted-foreground)] transition-colors group-hover:text-[var(--foreground)]">
+              {f.title}
+            </span>
           </button>
         ))}
       </div>
     </div>
   </section>
-
-  <script is:inline>
-    (() => {
-      const bindFilters = () => {
-        const bar = document.querySelector('.filter-bar');
-        if (!bar || bar.dataset.bound) return;
-        bar.dataset.bound = '1';
-        const buttons = bar.querySelectorAll('.filter-pill');
-        const cards = document.querySelectorAll('#works-grid .w-card');
-        buttons.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            buttons.forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            window.__aeAudio?.play('tick');
-            const cat = btn.getAttribute('data-filter');
-            cards.forEach((c) => {
-              const match = cat === 'all' || c.getAttribute('data-category') === cat;
-              c.style.display = match ? '' : 'none';
-            });
-          });
-        });
-      };
-      document.addEventListener('astro:page-load', bindFilters);
-      bindFilters();
-    })();
-  </script>
 </BaseLayout>
-
-<style>
-  .page-title {
-    font-size: clamp(32px, 4vw, 44px);
-    margin: 14px 0 8px;
-    line-height: 1.2;
-  }
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 28px 0 30px;
-  }
-  .filter-pill {
-    border: 1px solid var(--border-strong);
-    background: var(--bg-card);
-    color: var(--fg-secondary);
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 13.5px;
-    cursor: pointer;
-    transition: all 0.18s;
-  }
-  .filter-pill:hover, .filter-pill.active {
-    border-color: var(--brass);
-    background: var(--brass-soft);
-    color: var(--brass);
-    font-weight: 600;
-  }
-  .works-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
-  @media (max-width: 820px) {
-    .works-grid { grid-template-columns: 1fr; }
-  }
-  .w-card { display: flex; flex-direction: column; }
-  .w-media {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: #0c0e13;
-    overflow: hidden;
-  }
-  .w-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.35s ease;
-  }
-  .w-card:hover .w-media img { transform: scale(1.04); }
-  .w-cat {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 3;
-    font-size: 11px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: rgba(9, 10, 13, 0.78);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-  }
-  .w-play {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 3;
-    font-size: 12px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(212, 163, 89, 0.65);
-    background: rgba(9, 10, 13, 0.85);
-    color: var(--brass);
-    cursor: pointer;
-  }
-  .w-play:hover { background: var(--brass); color: #100e0a; }
-  .w-content {
-    padding: 22px 24px 24px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .w-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--fg-muted);
-    margin-bottom: 10px;
-  }
-  .w-content h2 { font-size: 21px; margin: 0 0 6px; line-height: 1.3; }
-  .w-sub { font-size: 13.5px; color: var(--brass); margin: 0 0 10px; }
-  .w-desc { font-size: 14.5px; color: var(--fg-secondary); margin: 0 0 18px; flex: 1; }
-  .w-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-  }
-  .w-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .btn-text { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
-
-  .gallery-band {
-    background: var(--bg-elevated);
-    border-top: 1px solid var(--border);
-  }
-  .stills-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-  }
-  @media (max-width: 960px) { .stills-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 520px) { .stills-grid { grid-template-columns: 1fr; } }
-  .still-card {
-    border-radius: var(--radius-md);
-    padding: 0;
-    text-align: left;
-    cursor: pointer;
-  }
-  .still-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-  .still-cap {
-    display: block;
-    padding: 10px 12px;
-    font-size: 12.5px;
-    color: var(--fg-secondary);
-    line-height: 1.45;
-  }
-</style>

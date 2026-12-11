@@ -1,5 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BeforeAfterCompare from '../../components/BeforeAfterCompare.astro';
+import { ESSAYS } from '../../data/siteData';
+
+const toc = [
+  { id: 'sec-why', label: '一、为什么要做同卡横评？' },
+  { id: 'sec-blender', label: '二、Blender 4.5 提速 3.5 倍' },
+  { id: 'sec-compare', label: '三、3D vs AI 交互对比帘' },
+  { id: 'sec-h3', label: '四、L4 硬扛 MiniMax H3 33B' },
+  { id: 'sec-rules', label: '五、5 条防烧币保命规则' },
+];
+
+const otherEssays = ESSAYS.filter((e) => e.slug !== 'colab-leica-cinema');
 ---
 
 <BaseLayout
@@ -8,154 +20,231 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   activeNav="writing"
   ogImage="/images/leica-h3-raindrop.webp"
 >
-  <article class="section-tight">
-    <div class="container-narrow">
-      <a href="/writing/" class="link-arrow" style="margin-bottom: 18px;">← 返回专栏列表</a>
-      <div class="mono" style="font-size: 12.5px; color: var(--fg-muted); display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
-        <span class="tag tag-brass">AI 影视工程</span>
-        <span>2026-11-23 · 实测账单与避坑指南</span>
+  <!-- Editorial Header Band -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 pt-10 pb-9 sm:px-10 sm:pt-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
+
+      <a href="/writing/" class="link-arrow mb-5 inline-flex">← 返回专栏列表</a>
+
+      <div class="mb-3 flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-medium text-[var(--brand-strong)]">
+          AI 影视工程
+        </span>
+        <span>2026-11-23</span>
+        <span class="opacity-40">·</span>
+        <span>约 9 分钟 · 实测账单与避坑指南</span>
       </div>
-      <h1 class="serif" style="font-size: clamp(28px, 4vw, 38px); line-height: 1.28; margin: 0 0 18px;">
+
+      <h1 class="m-0 max-w-4xl font-display text-[clamp(28px,4vw,42px)] leading-[1.2] font-normal tracking-[-0.02em] text-[var(--foreground)]">
         单卡 Colab L4 零额外花费商业大片实测：从 Blender 4.5 到满血 20 步 MiniMax H3 33B
       </h1>
 
-      <div class="article-video-box">
-        <video
-          src="/media/leica-directors-cut.mp4"
-          poster="/images/leica-hero.webp"
-          controls
-          playsinline
-          preload="metadata"
-        ></video>
-        <div class="mono article-video-cap">
-          成片实录：16.5 秒 1080p / 24fps 导演剪辑版（前 8.5s Blender 3D 微距 + 后 8s 满血 MiniMax H3 东京雨夜原生立体声）· 总计 ~0.80 CU
+      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">TOTAL COST</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--brand-strong)]">~0.80 CU</div>
+        </div>
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">GPU NODE</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">Colab L4 · 24GB</div>
+        </div>
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">FINAL CUT</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">16.5s · 1080p/24</div>
+        </div>
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">MODELS TESTED</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--kind-new)]">4 Models同卡横评</div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="prose">
-        <blockquote>
-          <p>
-            <strong>先亮最终账单：</strong>「1 条 Blender 1080p 3D 产品片（~0.31 CU）+ 1 条 8 秒 3 镜头带原生立体声的满血 MiniMax H3 商业电影（~0.45 CU）」，合计不到 <strong>0.80 CU</strong>——不到 Google AI Pro 每月 200 CU 配额的 0.4%，额外硬件花费 0 元。
-          </p>
-        </blockquote>
+  <!-- Docs Body + Sticky TOC Rail Band -->
+  <section class="w-full">
+    <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
+        <article class="min-w-0">
+          <!-- Director's Cut Video Box -->
+          <div class="mb-8 overflow-hidden rounded-[22px] border border-[var(--border-strong)] bg-[#08090a] shadow-[var(--shadow-card)]">
+            <video
+              src="/media/leica-directors-cut.mp4"
+              poster="/images/leica-hero.webp"
+              controls
+              playsinline
+              preload="metadata"
+              class="block w-full"
+            ></video>
+            <div class="border-t border-[var(--border)] bg-[var(--muted)] px-4 py-2.5 font-mono text-[12px] text-[var(--muted-foreground)]">
+              成片实录：16.5 秒 1080p / 24fps 导演剪辑版（前 8.5s Blender 3D 微距 + 后 8s 满血 MiniMax H3 东京雨夜原生立体声）· 总计 ~0.80 CU
+            </div>
+          </div>
 
-        <h2>一、为什么要做这次同卡横评？</h2>
-        <p>
-          如果你手里只有一台轻薄本，想做商业级 3D 产品片，或者想跑开源音画视频大模型，其实不需要砸两万换本地显卡。但真刀真枪把全链路跑完一整晚后，我发现网上的爽文教程漏掉了三个最要命的工程真相：
-        </p>
-        <ul>
-          <li><strong>高显存池高峰期常态 503</strong>：死磕 A100 / H100 / G4 往往连不上，甚至网页端手选 A100 都会被悄悄降级成 15GB T4。</li>
-          <li><strong>4 步蒸馏模型硬刚精密工业静物必翻车</strong>：我在同一张 <strong>Colab L4（24GB 显存 · 1.94 CU/小时）</strong> 上横向跑完 LTX-2.3、Wan 2.2 4 步版、满血 20 步 MiniMax H3 33B 和 Pika H3 Flex，画质与叙事差距像隔了两个时代。</li>
-          <li><strong>3D 与 AI 视频不该割裂</strong>：3D 光追负责 100% 锁死产品几何、字体铭文与金属质感；MiniMax H3 <code>Ref2VA</code> 负责把锚点产品塞进真实东京雨夜片场演活并直出立体声。</li>
-        </ul>
+          <div class="prose max-w-none">
+            <blockquote>
+              <p>
+                <strong>先亮最终账单：</strong>「1 条 Blender 1080p 3D 产品片（~0.31 CU）+ 1 条 8 秒 3 镜头带原生立体声的满血 MiniMax H3 商业电影（~0.45 CU）」，合计不到 <strong>0.80 CU</strong>——不到 Google AI Pro 每月 200 CU 配额的 0.4%，额外硬件花费 0 元。
+              </p>
+            </blockquote>
 
-        <h2>二、实测 ①：Blender 4.5 1080p 影棚渲染，两行代码提速 3.5 倍</h2>
-        <p>
-          我选用 Poly Haven CC0 可商用的经典黑漆露铜旁轴相机模型（26,987 面、12 张 4K PBR 贴图），通过 Python 脚本在云端 L4 上自动搭建黑曜石暗调影棚。第一轮 1080p（96 采样）测速单帧居然花了 <code>11.33 秒</code>——拆开日志发现光追只用了 3.83 秒，剩下 7 秒全浪费在 CPU 降噪和每帧重读 4K 贴图上。
-        </p>
-        <pre><code>scene.cycles.denoising_use_gpu = True      # 开启 GPU 版 OpenImageDenoise
+            <h2 id="sec-why" class="scroll-mt-24">一、为什么要做这次同卡横评？</h2>
+            <p>
+              如果你手里只有一台轻薄本，想做商业级 3D 产品片，或者想跑开源音画视频大模型，其实不需要砸两万换本地显卡。但真刀真枪把全链路跑完一整晚后，我发现网上的爽文教程漏掉了三个最要命的工程真相：
+            </p>
+            <ul>
+              <li><strong>高显存池高峰期常态 503</strong>：死磕 A100 / H100 / G4 往往连不上，甚至网页端手选 A100 都会被悄悄降级成 15GB T4。</li>
+              <li><strong>4 步蒸馏模型硬刚精密工业静物必翻车</strong>：我在同一张 <strong>Colab L4（24GB 显存 · 1.94 CU/小时）</strong> 上横向跑完 LTX-2.3、Wan 2.2 4 步版、满血 20 步 MiniMax H3 33B 和 Pika H3 Flex，画质与叙事差距像隔了两个时代。</li>
+              <li><strong>3D 与 AI 视频不该割裂</strong>：3D 光追负责 100% 锁死产品几何、字体铭文与金属质感；MiniMax H3 <code>Ref2VA</code> 负责把锚点产品塞进真实东京雨夜片场演活并直出立体声。</li>
+            </ul>
+
+            <h2 id="sec-blender" class="scroll-mt-24">二、实测 ①：Blender 4.5 1080p 影棚渲染，两行代码提速 3.5 倍</h2>
+            <p>
+              我选用 Poly Haven CC0 可商用的经典黑漆露铜旁轴相机模型（26,987 面、12 张 4K PBR 贴图），通过 Python 脚本在云端 L4 上自动搭建黑曜石暗调影棚。第一轮 1080p（96 采样）测速单帧居然花了 <code>11.33 秒</code>——拆开日志发现光追只用了 3.83 秒，剩下 7 秒全浪费在 CPU 降噪和每帧重读 4K 贴图上。
+            </p>
+            <pre><code>scene.cycles.denoising_use_gpu = True      # 开启 GPU 版 OpenImageDenoise
 scene.render.use_persistent_data = True    # 4K 贴图与 OptiX BVH 常驻显存</code></pre>
-        <p>
-          加上这两行开关后，同样 1920×1080 / 96 采样单帧压到 <strong>3.22 秒/帧</strong>（峰值显存仅 1.26 GB），全流程 120 帧 + 压制仅耗时 490.8 秒（约 <strong>0.31 CU</strong>），导出的第 55 帧超清主视觉成为下一步的完美产品锚点。
-        </p>
+            <p>
+              加上这两行开关后，同样 1920×1080 / 96 采样单帧压到 <strong>3.22 秒/帧</strong>（峰值显存仅 1.26 GB），全流程 120 帧 + 压制仅耗时 490.8 秒（约 <strong>0.31 CU</strong>），导出的第 55 帧超清主视觉成为下一步的完美产品锚点。
+            </p>
 
-        <figure>
-          <img src="/images/leica-macro-topplate.webp" alt="Blender 4.5 1080p 机顶微距" loading="lazy" />
-          <figcaption>Blender 4.5.9 LTS (Cycles OptiX) 1080p 微距：黄铜快门刻度与黑漆露铜倒角 100% 精准</figcaption>
-        </figure>
+            <figure>
+              <img src="/images/leica-macro-topplate.webp" alt="Blender 4.5 1080p 机顶微距" loading="lazy" />
+              <figcaption>Blender 4.5.9 LTS (Cycles OptiX) 1080p 微距：黄铜快门刻度与黑漆露铜倒角 100% 精准</figcaption>
+            </figure>
 
-        <h2>三、实测 ②：24GB L4 硬扛满血 20 步 MiniMax H3（33B）与四模型对比</h2>
-        <p>
-          借助官方针对 CUDA 13.0 提供的 <code>int8_convrot</code> 量化权重（20.97 GB）与 <code>--reserve-vram 1.5</code> 显存预留，单张 24GB L4 直接吃下了 33B 参数的满血 20 步 <strong>MiniMax H3 Ref2VA</strong>，把 Blender 锚点相机放进一段 8 秒、3 镜头自动切换的东京雨夜剧本（居酒屋巷口举机 → 机顶雨珠黄铜快门微距 → 慢拉收尾雨夜黄色出租车 + 原生雨声/机械快门声/独奏钢琴）。
-        </p>
+            <h2 id="sec-compare" class="scroll-mt-24">三、交互对照：3D 几何锚点 vs AI 电影实拍</h2>
+            <p>
+              左右拖动下方交互对照帘，可以看到 3D 渲染如何锁死镜头结构与铭文、再由 MiniMax H3 / Pika H3 注入雨滴、湿润皮肤质感与东京夜色反光：
+            </p>
+          </div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>方案</th>
-              <th>引擎 / 模型</th>
-              <th>规格与原生音频</th>
-              <th>L4 纯耗时</th>
-              <th>折合 CU</th>
-              <th>真实评价</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>3D 静物锚点</td>
-              <td>Blender 4.5.9 Cycles</td>
-              <td>1080p · 30fps · 4s · 无声</td>
-              <td>490.8s</td>
-              <td>~0.31 CU</td>
-              <td>刻字与材质 100% 商用</td>
-            </tr>
-            <tr>
-              <td>AI 电影分镜</td>
-              <td><strong>MiniMax H3 33B (20步)</strong></td>
-              <td>960×544 · 24fps · 8s · 32kHz立体声</td>
-              <td>841.5s</td>
-              <td><strong>~0.45 CU</strong></td>
-              <td>断层领先：自动切 3 镜 + 雨珠微距神镜</td>
-            </tr>
-            <tr>
-              <td>AI 高清版</td>
-              <td><strong>Pika H3 Flex (6步)</strong></td>
-              <td>1280×736 HD · 24fps · 8s · 32kHz立体声</td>
-              <td>656.5s</td>
-              <td><strong>~0.35 CU</strong></td>
-              <td>736p 清晰度极高、皮肤与镜片镀膜极真</td>
-            </tr>
-            <tr>
-              <td>反面教材 A</td>
-              <td>LTX-2.3 22B 蒸馏</td>
-              <td>1280×704 · 24fps · 4s · 有声</td>
-              <td>183.4s</td>
-              <td>~0.18 CU</td>
-              <td>镜筒刻字一转就糊、画面单一</td>
-            </tr>
-            <tr>
-              <td>反面教材 B</td>
-              <td>Wan 2.2 14B 4步蒸馏</td>
-              <td>1280×720 · 16fps · 5.1s · 无声</td>
-              <td>492.4s</td>
-              <td>~0.34 CU</td>
-              <td>黑漆过曝成金黄、16fps 偏卡、细节崩坏</td>
-            </tr>
-          </tbody>
-        </table>
+          <div class="my-6">
+            <BeforeAfterCompare />
+          </div>
 
-        <figure>
-          <img src="/images/leica-h3-raindrop.webp" alt="MiniMax H3 机顶雨珠微距" loading="lazy" />
-          <figcaption>MiniMax H3 33B 满血 20 步生成：雨珠挂在黑漆露铜机顶上，食指轻搭黄铜快门钮</figcaption>
-        </figure>
+          <div class="prose max-w-none">
+            <h2 id="sec-h3" class="scroll-mt-24">四、实测 ②：24GB L4 硬扛满血 20 步 MiniMax H3（33B）与四模型对比</h2>
+            <p>
+              借助官方针对 CUDA 13.0 提供的 <code>int8_convrot</code> 量化权重（20.97 GB）与 <code>--reserve-vram 1.5</code> 显存预留，单张 24GB L4 直接吃下了 33B 参数的满血 20 步 <strong>MiniMax H3 Ref2VA</strong>，把 Blender 锚点相机放进一段 8 秒、3 镜头自动切换的东京雨夜剧本（居酒屋巷口举机 → 机顶雨珠黄铜快门微距 → 慢拉收尾雨夜黄色出租车 + 原生雨声/机械快门声/独奏钢琴）。
+            </p>
 
-        <h2>四、用真金白银踩出来的 5 条防烧币保命规则</h2>
-        <ol>
-          <li><strong>CLI 断连死锁暗坑</strong>：<code>google-colab-cli 0.8.0</code> 遇到 <code>Connection was lost</code> 后底层 WebSocket 线程可能挂死，导致外层 <code>finally</code> 停机不触发、L4 白烧 19 分钟。必须用 Python 子进程看门狗监控静默超时并强制 <code>colab stop</code>。</li>
-          <li><strong>永远只认 <code>colab sessions</code></strong>：CU 扣费有延迟结算，余额没动不代表没在计费，必须亲眼确认返回 <code>No active sessions found on server.</code>。</li>
-          <li><strong>L4（1.94 CU/hr）是实战主力甜点卡</strong>：不缺货、不悄悄降级，24GB 显存 + CUDA 13.0 刚好通吃 Blender 1080p 与 33B 量化模型。</li>
-          <li><strong>3D 锁外观、AI 演剧情</strong>：让 Blender 负责硬表面产品细节，让 Ref2VA 负责光影、人物互动、氛围与原生立体声，绝不拿 4 步蒸馏硬怼小字特写。</li>
-          <li><strong>本地自动化合成</strong>：云端只跑 GPU 重活，拉回本地后用 FFmpeg 脚本精确拼接、校色、混音与烧字幕，实现零额外算力微调。</li>
-        </ol>
+            <table>
+              <thead>
+                <tr>
+                  <th>方案</th>
+                  <th>引擎 / 模型</th>
+                  <th>规格与原生音频</th>
+                  <th>L4 纯耗时</th>
+                  <th>折合 CU</th>
+                  <th>真实评价</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>3D 静物锚点</td>
+                  <td>Blender 4.5.9 Cycles</td>
+                  <td>1080p · 30fps · 4s · 无声</td>
+                  <td>490.8s</td>
+                  <td>~0.31 CU</td>
+                  <td>刻字与材质 100% 商用</td>
+                </tr>
+                <tr>
+                  <td>AI 电影分镜</td>
+                  <td><strong>MiniMax H3 33B (20步)</strong></td>
+                  <td>960×544 · 24fps · 8s · 32kHz立体声</td>
+                  <td>841.5s</td>
+                  <td><strong>~0.45 CU</strong></td>
+                  <td>断层领先：自动切 3 镜 + 雨珠微距神镜</td>
+                </tr>
+                <tr>
+                  <td>AI 高清版</td>
+                  <td><strong>Pika H3 Flex (6步)</strong></td>
+                  <td>1280×736 HD · 24fps · 8s · 32kHz立体声</td>
+                  <td>656.5s</td>
+                  <td><strong>~0.35 CU</strong></td>
+                  <td>736p 清晰度极高、皮肤与镜片镀膜极真</td>
+                </tr>
+                <tr>
+                  <td>反面教材 A</td>
+                  <td>LTX-2.3 22B 蒸馏</td>
+                  <td>1280×704 · 24fps · 4s · 有声</td>
+                  <td>183.4s</td>
+                  <td>~0.18 CU</td>
+                  <td>镜筒刻字一转就糊、画面单一</td>
+                </tr>
+                <tr>
+                  <td>反面教材 B</td>
+                  <td>Wan 2.2 14B 4步蒸馏</td>
+                  <td>1280×720 · 16fps · 5.1s · 无声</td>
+                  <td>492.4s</td>
+                  <td>~0.34 CU</td>
+                  <td>黑漆过曝成金黄、16fps 偏卡、细节崩坏</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <figure>
+              <img src="/images/leica-h3-raindrop.webp" alt="MiniMax H3 机顶雨珠微距" loading="lazy" />
+              <figcaption>MiniMax H3 33B 满血 20 步生成：雨珠挂在黑漆露铜机顶上，食指轻搭黄铜快门钮</figcaption>
+            </figure>
+
+            <h2 id="sec-rules" class="scroll-mt-24">五、用真金白银踩出来的 5 条防烧币保命规则</h2>
+            <ol>
+              <li><strong>CLI 断连死锁暗坑</strong>：<code>google-colab-cli 0.8.0</code> 遇到 <code>Connection was lost</code> 后底层 WebSocket 线程可能挂死，导致外层 <code>finally</code> 停机不触发、L4 白烧 19 分钟。必须用 Python 子进程看门狗监控静默超时并强制 <code>colab stop</code>。</li>
+              <li><strong>永远只认 <code>colab sessions</code></strong>：CU 扣费有延迟结算，余额没动不代表没在计费，必须亲眼确认返回 <code>No active sessions found on server.</code>。</li>
+              <li><strong>L4（1.94 CU/hr）是实战主力甜点卡</strong>：不缺货、不悄悄降级，24GB 显存 + CUDA 13.0 刚好通吃 Blender 1080p 与 33B 量化模型。</li>
+              <li><strong>3D 锁外观、AI 演剧情</strong>：让 Blender 负责硬表面产品细节，让 Ref2VA 负责光影、人物互动、氛围与原生立体声，绝不拿 4 步蒸馏硬怼小字特写。</li>
+              <li><strong>本地自动化合成</strong>：云端只跑 GPU 重活，拉回本地后用 FFmpeg 脚本精确拼接、校色、混音与烧字幕，实现零额外算力微调。</li>
+            </ol>
+          </div>
+
+          <!-- Next Reading Navigation -->
+          <div class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
+            {otherEssays.map((item) => (
+              <a
+                href={`/writing/${item.slug}/`}
+                class="press group block rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
+              >
+                <span class="font-mono text-[11px] text-[var(--brand-strong)]">{item.tag}</span>
+                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+                  {item.title}
+                </div>
+              </a>
+            ))}
+          </div>
+        </article>
+
+        <!-- Sticky Docs Right Rail (On This Page) -->
+        <aside class="hidden lg:sticky lg:top-24 lg:block">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <div class="mb-3 font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--faint)] uppercase">
+              On This Page
+            </div>
+            <nav aria-label="本文目录" class="flex flex-col gap-2">
+              {toc.map((item) => (
+                <a
+                  href={`#${item.id}`}
+                  class="text-[13px] leading-snug text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            <div class="mt-5 border-t border-[var(--border)] pt-4">
+              <div class="mb-2 font-mono text-[11px] text-[var(--faint)] uppercase">Related Work</div>
+              <a
+                href="/works/#work-kungfupunk-cinema"
+                class="block text-[13px] font-medium text-[var(--brand-strong)] hover:underline"
+              >
+                2026.12《功夫朋克》AI 电影预演 →
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
-  </article>
+  </section>
 </BaseLayout>
-
-<style>
-  .article-video-box {
-    margin: 24px 0 32px;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    border: 1px solid var(--border-strong);
-    background: #060709;
-  }
-  .article-video-box video { width: 100%; display: block; }
-  .article-video-cap {
-    padding: 10px 16px;
-    font-size: 12px;
-    color: var(--fg-muted);
-    background: var(--bg-elevated);
-    border-top: 1px solid var(--border);
-  }
-</style>

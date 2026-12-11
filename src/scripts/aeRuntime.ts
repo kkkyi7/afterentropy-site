@@ -21,6 +21,7 @@ declare global {
     __aeAudio?: AudioAPI;
     __aeEntropy?: EntropyAPI;
     __aePalette?: { open: (mode?: 'cmd' | 'cli') => void; close: () => void };
+    __aeSetTheme?: (theme: 'light' | 'dark') => void;
     openMediaModal?: (type: string, src: string, title: string) => void;
     __aeScramble?: (el: HTMLElement, finalText?: string) => void;
   }

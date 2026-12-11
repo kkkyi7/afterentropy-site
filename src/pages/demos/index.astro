@@ -2,129 +2,323 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="交互实验室 Labs" description="可直接在浏览器体验的工业 APS 排程回放器与离线 PMO 甘特图工具。" activeNav="demos">
-  <section class="section-tight">
-    <div class="container">
-      <span class="eyebrow">Interactive Labs</span>
-      <h1 class="serif page-title">在线交互实验室</h1>
-      <p class="section-desc">
-        不靠截图讲 PPT，直接把做出来的工具放到浏览器里让你亲自点。全部纯前端静态运行，不上传任何用户数据。
-      </p>
+<BaseLayout
+  title="交互实验室 Labs"
+  description="可直接在浏览器体验的工业 APS 排程回放器、离线 PMO 甘特图工作台、LiveSub 实时字幕架构与 WebGL2 Liquid Glass 光学实验室。"
+  activeNav="demos"
+>
+  <!-- Header Band -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 pt-12 pb-10 sm:px-10 sm:pt-14 sm:pb-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
 
-      <div class="demo-hero-grid">
-        <div class="card demo-panel">
-          <div class="demo-head mono">
-            <span class="tag tag-emerald">LIVE SIMULATOR</span>
-            <span>APS · 有限产能排程</span>
-          </div>
-          <h2 class="serif">APS 排程规则交互式回放器（通用脱敏版）</h2>
-          <p>
-            模拟一个典型的精密电子工厂（<strong>SMT 贴片 → DIP 插件 → 整机组装</strong>，4 台瓶颈设备，6 张工单含 1 张紧急插单），把黑盒 APS 引擎拆成 <strong>层 → 序 → 批 → 机 → 尾</strong> 五步逐帧回放。
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <span class="eyebrow">Interactive Labs · Zero Backend</span>
+          <h1 class="mt-4 mb-3 font-display text-[clamp(32px,4.5vw,48px)] leading-[1.12] font-normal tracking-[-0.025em] text-[var(--foreground)]">
+            在线交互实验室
+          </h1>
+          <p class="m-0 text-[15px] leading-[1.7] text-[var(--muted-foreground)]">
+            不靠截图讲 PPT，直接把做出来的工具与交互架构放到浏览器里亲手点击。全部静态托管、本地纯前端运行，不上传任何用户数据。
           </p>
-          <ul class="demo-bullets">
-            <li>支持一键切换 <strong>EDD 交期优先 / 急单冻结插单 / 最小换线成本</strong> 三套策略，实时对比甘特图与换线耗时</li>
-            <li>内置 <strong>「猜引擎会选哪台机器」</strong> 教学模式，揭晓候选设备打分对比表</li>
-            <li>全部为虚构工厂与脱敏工单数据，不含任何真实客户信息</li>
-          </ul>
-          <div class="demo-cta">
-            <a href="/demos/aps-replay/" class="btn btn-primary">立即启动排程回放器 →</a>
-          </div>
         </div>
 
-        <div class="card demo-panel">
-          <div class="demo-head mono">
-            <span class="tag tag-emerald">LIVE WEB APP</span>
-            <span>PMO · React + SheetJS</span>
-          </div>
-          <h2 class="serif">离线 PMO 项目实施主计划与甘特图</h2>
-          <p>
-            写给项目经理与实施顾问的零后端工具：支持 Excel 模板双向导入导出、多级 WBS 联动、拖拽式甘特图排期、中国法定节假日工作日历推算与内置风险规则检查。
-          </p>
-          <ul class="demo-bullets">
-            <li>已内置完整示范项目，打开即可编辑任务、切换里程碑与甘特视图</li>
-            <li>支持导入你自己的 Excel 项目表，所有运算均在本地浏览器完成</li>
-            <li>源码已在 GitHub 开源：<code>kkkyi7/pmo-offline</code></li>
-          </ul>
-          <div class="demo-cta">
-            <a href="/demos/pmo-viewer/" class="btn btn-primary">打开在线 PMO 工作台 →</a>
-            <a href="https://github.com/kkkyi7/pmo-offline" target="_blank" rel="noopener" class="btn">查看 GitHub 源码</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="oss-section">
-        <h2 class="serif" style="font-size: 24px; margin-bottom: 18px;">更多开源仓库与本地实验</h2>
-        <div class="oss-grid">
-          <a href="https://github.com/kkkyi7/web-intel-bot-v2" target="_blank" rel="noopener" class="card oss-card">
-            <div class="mono oss-lang">Python · Public</div>
-            <h3>web-intel-bot-v2</h3>
-            <p>每日学习与行业信息 Brief Agent，聚焦供应链与 AI 动态定向追踪与单栏简报生成。</p>
-          </a>
-          <a href="https://github.com/kkkyi7/english-coach" target="_blank" rel="noopener" class="card oss-card">
-            <div class="mono oss-lang">HTML · Public</div>
-            <h3>english-coach</h3>
-            <p>轻量级每日 30 分钟英语刻意练习网页工具与打卡内核。</p>
-          </a>
-          <a href="https://github.com/kkkyi7/putaoya-dianshang" target="_blank" rel="noopener" class="card oss-card">
-            <div class="mono oss-lang">Python · Public</div>
-            <h3>putaoya-dianshang</h3>
-            <p>面向欧洲伊比利亚市场的跨境选品情报与多 Agent 内容工作流实验包。</p>
-          </a>
-          <a href="https://github.com/kkkyi7" target="_blank" rel="noopener" class="card oss-card">
-            <div class="mono oss-lang">GitHub Profile</div>
-            <h3>github.com/kkkyi7</h3>
-            <p>查看所有公开仓库、提交记录与工具脚本。</p>
-          </a>
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[12px] text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--kind-new)_35%,transparent)] bg-[color-mix(in_srgb,var(--kind-new)_10%,var(--surface))] px-3 py-1 text-[var(--kind-new)]">
+            <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+            2 Live Apps
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-3 py-1 text-[var(--brand-strong)]">
+            2 Interactive Architectures
+          </span>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- Primary 2 Live Interactive Labs -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
+
+      <div class="mb-6 flex items-baseline justify-between gap-4">
+        <h2 class="m-0 font-display text-[22px] font-normal tracking-[-0.015em] text-[var(--foreground)]">
+          直接运行 · Live Browser Labs
+        </h2>
+        <span class="font-mono text-[11.5px] text-[var(--faint)] uppercase">Browser Native</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- APS Replay Lab -->
+        <article class="flex flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]">
+          <div class="relative border-b border-[var(--border)] bg-[var(--stage)] px-6 py-5">
+            <div class="stage-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 font-mono text-[11.5px]">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--kind-new)_38%,transparent)] bg-[color-mix(in_srgb,var(--kind-new)_12%,var(--surface))] px-2.5 py-0.5 font-semibold text-[var(--kind-new)]">
+                <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                LIVE SIMULATOR
+              </span>
+              <span class="text-[var(--muted-foreground)]">APS · 有限产能排程</span>
+            </div>
+            <h3 class="relative z-10 mt-3 mb-0 font-display text-[24px] leading-snug font-normal tracking-[-0.015em] text-[var(--foreground)]">
+              APS 排程规则交互式回放器（通用脱敏版）
+            </h3>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <p class="mt-0 mb-4 text-[14.5px] leading-[1.7] text-[var(--muted-foreground)]">
+              模拟一座典型的精密电子工厂（<strong class="font-medium text-[var(--foreground)]">SMT 贴片 → DIP 插件 → 整机组装</strong>，4 台瓶颈设备，5 张工单含 1 张紧急插单），把黑盒 APS 求解拆成 <strong class="font-medium text-[var(--foreground)]">层 → 序 → 批 → 机 → 尾</strong> 五步逐帧回放。
+            </p>
+            <ul class="mt-0 mb-6 flex-1 list-disc space-y-2 pl-5 text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
+              <li>一键切换 <strong class="font-medium text-[var(--foreground)]">EDD 交期优先 / 急单冻结插单 / 最小换线成本</strong> 三套策略，实时对比甘特图与换线耗时</li>
+              <li>内置 <strong class="font-medium text-[var(--foreground)]">「猜引擎会选哪台机器」</strong> 交互挑战模式，即时揭晓候选机台打分对比表</li>
+              <li>100% 虚构示范工厂与脱敏工单数据，不含任何真实客户或保密参数</li>
+            </ul>
+            <div class="flex flex-wrap items-center gap-2.5 border-t border-[var(--border)] pt-4">
+              <a href="/demos/aps-replay/" class="btn btn-primary press">
+                立即启动排程回放器 →
+              </a>
+              <a href="/writing/multi-agent-retrospective/" class="btn press">
+                阅读建模工程复盘
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Offline PMO Lab -->
+        <article class="flex flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]">
+          <div class="relative border-b border-[var(--border)] bg-[var(--stage)] px-6 py-5">
+            <div class="stage-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 font-mono text-[11.5px]">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--kind-new)_38%,transparent)] bg-[color-mix(in_srgb,var(--kind-new)_12%,var(--surface))] px-2.5 py-0.5 font-semibold text-[var(--kind-new)]">
+                <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                LIVE WEB APP
+              </span>
+              <span class="text-[var(--muted-foreground)]">PMO · React + SheetJS</span>
+            </div>
+            <h3 class="relative z-10 mt-3 mb-0 font-display text-[24px] leading-snug font-normal tracking-[-0.015em] text-[var(--foreground)]">
+              离线 PMO 项目实施主计划与甘特图
+            </h3>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <p class="mt-0 mb-4 text-[14.5px] leading-[1.7] text-[var(--muted-foreground)]">
+              写给项目经理与实施顾问的零后端本地工具：一份项目数据、一处改处处改，支持 Excel 模板双向导入导出、多级 WBS 联动、拖拽式甘特排期、中国法定节假日工作日历推算与内置风险规则预警。
+            </p>
+            <ul class="mt-0 mb-6 flex-1 list-disc space-y-2 pl-5 text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
+              <li>已内置完整示范项目，打开即可直接编辑任务、切换里程碑与甘特时间轴</li>
+              <li>支持拖入你自己的 Excel 项目表，所有解析与重算均在本地浏览器完成</li>
+              <li>开源仓库：<code class="rounded-md border border-[var(--border)] bg-[var(--muted)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--brand-strong)]">kkkyi7/pmo-offline</code></li>
+            </ul>
+            <div class="flex flex-wrap items-center gap-2.5 border-t border-[var(--border)] pt-4">
+              <a href="/demos/pmo-viewer/" class="btn btn-primary press">
+                打开在线 PMO 工作台 →
+              </a>
+              <a
+                href="https://github.com/kkkyi7/pmo-offline"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn press"
+              >
+                GitHub 源码 ↗
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dec 2026 Architectures: LiveSub + WebGL2 Liquid Glass Optical Lab -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
+
+      <div class="mb-6 flex items-baseline justify-between gap-4">
+        <h2 class="m-0 font-display text-[22px] font-normal tracking-[-0.015em] text-[var(--foreground)]">
+          2026.12 系统架构与光学实验
+        </h2>
+        <span class="font-mono text-[11.5px] text-[var(--faint)] uppercase">Desktop &amp; WebGL2</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- LiveSub Architecture Card -->
+        <article class="flex flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11.5px]">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--brand)_38%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-semibold text-[var(--brand-strong)]">
+              DESKTOP ARCHITECTURE
+            </span>
+            <span class="text-[var(--faint)]">Win11 · Native Audio</span>
+          </div>
+
+          <h3 class="m-0 font-display text-[22px] leading-snug font-normal tracking-[-0.015em] text-[var(--foreground)]">
+            LiveSub 实时字幕架构
+          </h3>
+          <p class="mt-2.5 mb-4 text-[14px] leading-[1.7] text-[var(--muted-foreground)]">
+            面向外语公开课、海外技术会议与播客的 Windows 11 原生悬浮字幕流水线：零虚拟声卡驱动，直接按进程 PID 抓取单应用音频流，端侧推理 + 上下文 LLM 翻译，通过 Win32 鼠标穿透透明置顶条无打扰呈现。
+          </p>
+
+          <!-- Compact Pipeline Schematic -->
+          <div class="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--stage)] p-4">
+            <div class="grid grid-cols-2 gap-2 font-mono text-[11.5px] sm:grid-cols-4">
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                <div class="text-[10px] text-[var(--faint)]">01 CAPTURE</div>
+                <div class="mt-0.5 font-semibold text-[var(--foreground)]">Process Loopback</div>
+              </div>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                <div class="text-[10px] text-[var(--faint)]">02 LOCAL ASR</div>
+                <div class="mt-0.5 font-semibold text-[var(--foreground)]">sherpa-onnx + VAD</div>
+              </div>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                <div class="text-[10px] text-[var(--faint)]">03 TRANSLATE</div>
+                <div class="mt-0.5 font-semibold text-[var(--foreground)]">Context LLM</div>
+              </div>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                <div class="text-[10px] text-[var(--faint)]">04 OVERLAY</div>
+                <div class="mt-0.5 font-semibold text-[var(--foreground)]">Win32 Click-Through</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="tag">Parakeet-TDT 0.6B</span>
+              <span class="tag">Silero VAD</span>
+              <span class="tag">.srt Export</span>
+            </div>
+            <a href="/works/#work-livesub-translator" class="link-arrow">
+              查看作品详情 →
+            </a>
+          </div>
+        </article>
+
+        <!-- WebGL2 Liquid Glass Optical Lab Card -->
+        <article class="flex flex-col overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-6 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11.5px]">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--kind-improved)_38%,transparent)] bg-[color-mix(in_srgb,var(--kind-improved)_12%,var(--surface))] px-2.5 py-0.5 font-semibold text-[var(--kind-improved)]">
+              WEBGL2 OPTICAL LAB
+            </span>
+            <span class="text-[var(--faint)]">GLSL · Shared Context</span>
+          </div>
+
+          <h3 class="m-0 font-display text-[22px] leading-snug font-normal tracking-[-0.015em] text-[var(--foreground)]">
+            WebGL2 Liquid Glass 光学实验室
+          </h3>
+          <p class="mt-2.5 mb-4 text-[14px] leading-[1.7] text-[var(--muted-foreground)]">
+            驱动本站 v3 界面的共享单上下文 WebGL2 光学引擎：实时捕获背景 DOM 快照（<code class="rounded-md border border-[var(--border)] bg-[var(--muted)] px-1.5 py-0.5 font-mono text-[12px] text-[var(--brand-strong)]">dom-snapshot</code>），在 GLSL 片元着色器中模拟透镜折射、色散、边缘反射、液滴拖拽形变与浅/深色双主题自适应。
+          </p>
+
+          <div class="mb-5 grid grid-cols-3 gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--stage)] p-4 font-mono text-[11.5px]">
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+              <div class="text-[10px] text-[var(--faint)]">ENGINE</div>
+              <div class="mt-0.5 font-semibold text-[var(--foreground)]">1× WebGL2</div>
+            </div>
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+              <div class="text-[10px] text-[var(--faint)]">OPTICS</div>
+              <div class="mt-0.5 font-semibold text-[var(--foreground)]">折射 · 色散</div>
+            </div>
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+              <div class="text-[10px] text-[var(--faint)]">IDLE COST</div>
+              <div class="mt-0.5 font-semibold text-[var(--kind-new)]">0% GPU</div>
+            </div>
+          </div>
+
+          <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="tag">React 19</span>
+              <span class="tag">GlassTabs</span>
+              <span class="tag">GlassButton</span>
+            </div>
+            <a href="/#recent-drops" class="link-arrow">
+              前往首页光学展台 →
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open Source Repositories Band -->
+  <section class="w-full">
+    <div class="rail-shell px-6 py-12 sm:px-10 sm:py-14">
+      <div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+        <h2 class="m-0 font-display text-[22px] font-normal tracking-[-0.015em] text-[var(--foreground)]">
+          更多开源仓库与本地实验
+        </h2>
+        <a
+          href="https://github.com/kkkyi7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-arrow"
+        >
+          github.com/kkkyi7 ↗
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <a
+          href="https://github.com/kkkyi7/web-intel-bot-v2"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="press group block rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
+        >
+          <div class="mb-2 font-mono text-[11.5px] text-[var(--brand-strong)]">Python · Public</div>
+          <h3 class="mt-0 mb-2 font-mono text-[15.5px] font-semibold text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+            web-intel-bot-v2
+          </h3>
+          <p class="m-0 text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
+            每日学习与行业信息 Brief Agent，聚焦供应链与 AI 动态定向追踪与单栏简报生成。
+          </p>
+        </a>
+
+        <a
+          href="https://github.com/kkkyi7/english-coach"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="press group block rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
+        >
+          <div class="mb-2 font-mono text-[11.5px] text-[var(--brand-strong)]">HTML · Public</div>
+          <h3 class="mt-0 mb-2 font-mono text-[15.5px] font-semibold text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+            english-coach
+          </h3>
+          <p class="m-0 text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
+            轻量级每日 30 分钟英语刻意练习网页工具与打卡内核。
+          </p>
+        </a>
+
+        <a
+          href="https://github.com/kkkyi7/putaoya-dianshang"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="press group block rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
+        >
+          <div class="mb-2 font-mono text-[11.5px] text-[var(--brand-strong)]">Python · Public</div>
+          <h3 class="mt-0 mb-2 font-mono text-[15.5px] font-semibold text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+            putaoya-dianshang
+          </h3>
+          <p class="m-0 text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
+            面向欧洲伊比利亚市场的跨境选品情报与多 Agent 内容工作流实验包。
+          </p>
+        </a>
+
+        <a
+          href="https://github.com/kkkyi7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="press group block rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
+        >
+          <div class="mb-2 font-mono text-[11.5px] text-[var(--brand-strong)]">GitHub Profile</div>
+          <h3 class="mt-0 mb-2 font-mono text-[15.5px] font-semibold text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+            github.com/kkkyi7
+          </h3>
+          <p class="m-0 text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
+            查看所有公开仓库、提交记录与自动化脚本工具箱。
+          </p>
+        </a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
-
-<style>
-  .page-title { font-size: clamp(32px, 4vw, 44px); margin: 14px 0 8px; }
-  .demo-hero-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-top: 32px;
-  }
-  @media (max-width: 860px) { .demo-hero-grid { grid-template-columns: 1fr; } }
-  .demo-panel {
-    padding: 28px 30px;
-    display: flex;
-    flex-direction: column;
-  }
-  .demo-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    color: var(--fg-muted);
-    margin-bottom: 14px;
-  }
-  .demo-panel h2 { font-size: 23px; margin: 0 0 12px; line-height: 1.3; }
-  .demo-panel p { font-size: 14.5px; color: var(--fg-secondary); margin: 0 0 14px; }
-  .demo-bullets {
-    margin: 0 0 22px;
-    padding-left: 18px;
-    font-size: 14px;
-    color: var(--fg-secondary);
-    flex: 1;
-  }
-  .demo-bullets li { margin-bottom: 8px; }
-  .demo-cta { display: flex; flex-wrap: wrap; gap: 10px; }
-
-  .oss-section { margin-top: 56px; padding-bottom: 24px; }
-  .oss-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-  }
-  @media (max-width: 960px) { .oss-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .oss-grid { grid-template-columns: 1fr; } }
-  .oss-card { padding: 20px; display: block; }
-  .oss-lang { font-size: 11.5px; color: var(--brass); margin-bottom: 8px; }
-  .oss-card h3 { font-size: 16.5px; margin: 0 0 8px; font-family: var(--font-mono); }
-  .oss-card p { font-size: 13.5px; color: var(--fg-secondary); margin: 0; line-height: 1.6; }
-</style>

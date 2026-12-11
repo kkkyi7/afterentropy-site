@@ -2,60 +2,139 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="离线 PMO 甘特图工作台" description="纯前端零后端项目计划与甘特图工作台，支持 Excel 导入与风险规则。" activeNav="demos">
-  <div class="pmo-bar">
-    <div class="container pmo-bar-inner">
-      <div class="pmo-left">
-        <a href="/demos/" class="link-arrow">← 返回实验室</a>
-        <span class="mono pmo-tag">pmo-offline · 浏览器本地运行</span>
-      </div>
-      <div class="pmo-right">
-        <a href="/demos/pmo/index.html" target="_blank" rel="noopener" class="btn btn-sm">新窗口全屏打开 ↗</a>
-        <a href="https://github.com/kkkyi7/pmo-offline" target="_blank" rel="noopener" class="btn btn-sm">GitHub 源码</a>
+<BaseLayout
+  title="离线 PMO 甘特图工作台"
+  description="纯前端零后端项目计划与甘特图工作台，支持 Excel 导入与风险规则。"
+  activeNav="demos"
+>
+  <!-- Rails & Rivets Control Header Band -->
+  <section class="w-full border-b border-[var(--rail)] bg-[var(--background)]">
+    <div class="rail-shell px-6 py-4 sm:px-10">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/demos/" class="link-arrow">← 返回实验室</a>
+          <span class="hidden h-4 w-px bg-[var(--border-strong)] sm:inline-block" aria-hidden="true"></span>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--kind-new)_38%,transparent)] bg-[color-mix(in_srgb,var(--kind-new)_12%,var(--surface))] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--kind-new)]">
+              <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+              LIVE
+            </span>
+            <h1 class="m-0 font-display text-[17px] leading-none font-normal text-[var(--foreground)]">
+              离线 PMO 甘特图工作台
+            </h1>
+            <span class="hidden font-mono text-[12px] text-[var(--muted-foreground)] md:inline">
+              pmo-offline · 浏览器本地零后端运行
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="pmo-fullscreen-btn"
+            class="press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--brand)] hover:bg-[var(--muted)]"
+          >
+            全屏展开
+          </button>
+          <a
+            href="/demos/pmo/index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--brand)] hover:bg-[var(--muted)]"
+          >
+            新窗口打开 ↗
+          </a>
+          <a
+            href="https://github.com/kkkyi7/pmo-offline"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--muted)] px-3.5 font-mono text-[12px] text-[var(--muted-foreground)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+          >
+            GitHub 源码
+          </a>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="pmo-frame-wrap">
-    <iframe
-      src="/demos/pmo/index.html"
-      title="离线 PMO 项目计划与甘特图工作台"
-      class="pmo-iframe"
-    ></iframe>
-  </div>
+  </section>
+
+  <!-- Stage Frame for PMO Embedded App -->
+  <section class="w-full">
+    <div class="rail-shell px-3 py-4 sm:px-6 sm:py-6">
+      <div
+        id="pmo-stage"
+        class="overflow-hidden rounded-[22px] border border-[var(--border-strong)] bg-[var(--stage)] shadow-[var(--shadow-card)]"
+      >
+        <div class="flex items-center justify-between border-b border-[var(--border)] bg-[var(--muted)] px-4 py-2 font-mono text-[11.5px] text-[var(--muted-foreground)]">
+          <div class="flex items-center gap-2">
+            <span class="size-2.5 rounded-full bg-[#ff5f56]/80" aria-hidden="true"></span>
+            <span class="size-2.5 rounded-full bg-[#ffbd2e]/80" aria-hidden="true"></span>
+            <span class="size-2.5 rounded-full bg-[#27c93f]/80" aria-hidden="true"></span>
+            <span class="ml-1">/demos/pmo/index.html</span>
+          </div>
+          <span>React · TanStack Table · Zustand · SheetJS</span>
+        </div>
+
+        <div class="pmo-frame-wrap">
+          <iframe
+            src="/demos/pmo/index.html"
+            title="离线 PMO 项目计划与甘特图工作台"
+            class="pmo-iframe"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const bindPmoFullscreen = () => {
+        const btn = document.getElementById('pmo-fullscreen-btn');
+        const stage = document.getElementById('pmo-stage');
+        if (!btn || !stage || btn.dataset.fsBound) return;
+        btn.dataset.fsBound = '1';
+
+        const syncLabel = () => {
+          btn.textContent = document.fullscreenElement === stage ? '退出全屏' : '全屏展开';
+        };
+
+        btn.addEventListener('click', async () => {
+          window.__aeAudio?.play('toggle');
+          try {
+            if (document.fullscreenElement === stage) {
+              await document.exitFullscreen();
+            } else {
+              await stage.requestFullscreen();
+            }
+          } catch {
+            window.open('/demos/pmo/index.html', '_blank', 'noopener,noreferrer');
+          }
+          syncLabel();
+        });
+
+        document.addEventListener('fullscreenchange', syncLabel);
+      };
+
+      document.addEventListener('astro:page-load', bindPmoFullscreen);
+      bindPmoFullscreen();
+    })();
+  </script>
 </BaseLayout>
 
 <style>
-  .pmo-bar {
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-elevated);
-    padding: 10px 0;
-  }
-  .pmo-bar-inner {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .pmo-left, .pmo-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .pmo-tag {
-    font-size: 12px;
-    color: var(--fg-muted);
-  }
-  .btn-sm {
-    padding: 6px 14px;
-    font-size: 13px;
-  }
   .pmo-frame-wrap {
     width: 100%;
-    height: calc(100vh - 124px);
+    height: calc(100vh - 208px);
     min-height: 640px;
-    background: #fff;
+    background: #ffffff;
   }
+
+  #pmo-stage:fullscreen .pmo-frame-wrap {
+    height: calc(100vh - 38px);
+  }
+
   .pmo-iframe {
     width: 100%;
     height: 100%;

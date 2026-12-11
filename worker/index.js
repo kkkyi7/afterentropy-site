@@ -1,11 +1,13 @@
 const PAGES_ORIGIN = 'https://kkkyi7.github.io/afterentropy-site';
 const MEDIA_ORIGIN = 'https://github.com/kkkyi7/afterentropy-site/releases/download/media-v1/';
+const CACHE_VER = 'v3';
 const ALLOWED_MEDIA = new Set([
   'leica-directors-cut.mp4',
   's16-finals.mp4',
   'taolizi-promo.mp4',
   'zenthy-009.mp4',
   'zenthy-stickers.mp4',
+  'kungfupunk-clay.mp4',
 ]);
 
 function withSecurityHeaders(headers) {
@@ -108,7 +110,7 @@ export default {
       path.startsWith('/demos/pmo/assets/');
 
     const cache = caches.default;
-    const cacheKey = new Request(url.origin + path, { method: 'GET' });
+    const cacheKey = new Request(url.origin + path + '?v=' + CACHE_VER, { method: 'GET' });
     if (request.method === 'GET') {
       const hit = await cache.match(cacheKey);
       if (hit) return hit;

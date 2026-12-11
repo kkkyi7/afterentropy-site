@@ -1,6 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { MANTRAS } from '../../data/siteData';
+import { ESSAYS, MANTRAS } from '../../data/siteData';
+
+const toc = [
+  ...MANTRAS.map((m) => ({ id: `mantra-${m.num}`, label: `${m.num} · ${m.title.slice(0, 12)}…` })),
+  { id: 'sec-q1q4', label: '核心免疫系统：Q1–Q4 四问' },
+  { id: 'sec-signal', label: '跨过工具搬运工的 4 个信号' },
+];
+
+const otherEssays = ESSAYS.filter((e) => e.slug !== 'ai-mantras');
 ---
 
 <BaseLayout
@@ -8,52 +16,151 @@ import { MANTRAS } from '../../data/siteData';
   description="思维重组、不欠认知债、Q1-Q4 四问拆解法、笔记体系驱动与钩子结构化——七个月高强度 AI 实战沉淀的核心判断准绳。"
   activeNav="writing"
 >
-  <article class="section-tight">
-    <div class="container-narrow">
-      <a href="/writing/" class="link-arrow" style="margin-bottom: 18px;">← 返回专栏列表</a>
-      <div class="mono" style="font-size: 12.5px; color: var(--fg-muted); display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
-        <span class="tag tag-brass">认知与方法论</span>
-        <span>2026-11-18 · 约 6 分钟</span>
+  <!-- Editorial Header Band -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 pt-10 pb-9 sm:px-10 sm:pt-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
+
+      <a href="/writing/" class="link-arrow mb-5 inline-flex">← 返回专栏列表</a>
+
+      <div class="mb-3 flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-medium text-[var(--brand-strong)]">
+          认知与方法论
+        </span>
+        <span>2026-11-18</span>
+        <span class="opacity-40">·</span>
+        <span>约 6 分钟 · 5 条长期判断准绳</span>
       </div>
-      <h1 class="serif" style="font-size: clamp(28px, 4vw, 38px); line-height: 1.28; margin: 0 0 24px;">
+
+      <h1 class="m-0 max-w-4xl font-display text-[clamp(28px,4vw,42px)] leading-[1.2] font-normal tracking-[-0.02em] text-[var(--foreground)]">
         我的 5 条 AI 协作心法：为什么 AI 工具不值钱，且不该靠 Prompt 驯化
       </h1>
+    </div>
+  </section>
 
-      <div class="prose">
-        <p>
-          过去七个月，我几乎把所有主流编程与通用 Agent（Codex、Claude Code、Antigravity、Cursor 等）都在真实工作和副业项目里高强度滚过了一遍。折腾完几十个工作流和上百个插件之后，真正沉淀下来、能跨工具长期生效的，不是哪句神奇提示词，而是这 5 条反复被现实打脸又验证过的底层心法。
-        </p>
+  <!-- Docs Body + Sticky TOC Rail Band -->
+  <section class="w-full">
+    <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
+        <article class="min-w-0">
+          <div class="prose max-w-none">
+            <p>
+              过去七个月，我几乎把所有主流编程与通用 Agent（Codex、Claude Code、Antigravity、Cursor 等）都在真实工作和副业项目里高强度滚过了一遍。折腾完几十个工作流和上百个插件之后，真正沉淀下来、能跨工具长期生效的，不是哪句神奇提示词，而是这 5 条反复被现实打脸又验证过的底层心法。
+            </p>
+          </div>
 
-        {MANTRAS.map((m) => (
-          <section style="margin-top: 28px;">
-            <h2>{m.num} · {m.title}</h2>
-            <p>{m.desc}</p>
-          </section>
-        ))}
+          <div class="my-8 flex flex-col gap-4">
+            {MANTRAS.map((m) => (
+              <section
+                id={`mantra-${m.num}`}
+                class="scroll-mt-24 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--border-strong)]"
+              >
+                <div class="mb-2.5 flex items-center gap-2.5">
+                  <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-mono text-[11.5px] font-semibold text-[var(--brand-strong)]">
+                    MANTRA {m.num}
+                  </span>
+                </div>
+                <h2 class="mt-0 mb-2 font-display text-[21px] leading-snug font-normal tracking-[-0.015em] text-[var(--foreground)]">
+                  {m.title}
+                </h2>
+                <p class="m-0 text-[15px] leading-[1.75] text-[var(--muted-foreground)]">
+                  {m.desc}
+                </p>
+              </section>
+            ))}
+          </div>
 
-        <h2>核心免疫系统：Q1–Q4 四问拆解法</h2>
-        <p>
-          不管是 AI 给出的漂亮表格、公众号爆款方法论，还是职场里看似不容置疑的权威判断，只要涉及非事实性的「你应该 / 最好 / 建议」，我强迫自己（也让所有协作 AI 默认主动）过一遍这四问：
-        </p>
-        <table>
-          <thead>
-            <tr><th>问题</th><th>追问本质</th><th>警惕的伪装</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Q1 原理</strong></td><td>结论是怎么推出来的？定理、实证，还是拍脑袋启发式？</td><td>把临时拼凑的二分法包装成真理</td></tr>
-            <tr><td><strong>Q2 前提</strong></td><td>成立的隐含假设是什么？目标稳定吗？带宽够吗？</td><td>藏起适用条件，假装放之四海而皆准</td></tr>
-            <tr><td><strong>Q3 失效</strong></td><td>在什么具体场景下，照着做反而有害？</td><td>只讲高光案例，不披露崩溃边界</td></tr>
-            <tr><td><strong>Q4 动机</strong></td><td>说这话的人/模型有什么偏见或利益（Skin in the game）？</td><td>AI 天然偏爱讨好、给工整叙事和做大框架</td></tr>
-          </tbody>
-        </table>
+          <div class="prose max-w-none">
+            <h2 id="sec-q1q4" class="scroll-mt-24">核心免疫系统：Q1–Q4 四问拆解法</h2>
+            <p>
+              不管是 AI 给出的漂亮表格、公众号爆款方法论，还是职场里看似不容置疑的权威判断，只要涉及非事实性的「你应该 / 最好 / 建议」，我强迫自己（也让所有协作 AI 默认主动）过一遍这四问：
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>问题</th>
+                  <th>追问本质</th>
+                  <th>警惕的伪装</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Q1 原理</strong></td>
+                  <td>结论是怎么推出来的？定理、实证，还是拍脑袋启发式？</td>
+                  <td>把临时拼凑的二分法包装成真理</td>
+                </tr>
+                <tr>
+                  <td><strong>Q2 前提</strong></td>
+                  <td>成立的隐含假设是什么？目标稳定吗？带宽够吗？</td>
+                  <td>藏起适用条件，假装放之四海而皆准</td>
+                </tr>
+                <tr>
+                  <td><strong>Q3 失效</strong></td>
+                  <td>在什么具体场景下，照着做反而有害？</td>
+                  <td>只讲高光案例，不披露崩溃边界</td>
+                </tr>
+                <tr>
+                  <td><strong>Q4 动机</strong></td>
+                  <td>说这话的人/模型有什么偏见或利益（Skin in the game）？</td>
+                  <td>AI 天然偏爱讨好、给工整叙事和做大框架</td>
+                </tr>
+              </tbody>
+            </table>
 
-        <h2>如何判断自己真的跨过了「工具搬运工」阶段？</h2>
-        <blockquote>
-          <p>
-            装了一个新插件，<strong>不是</strong>思维重组；写了一段 Prompt 让 AI 替你写完周报，<strong>不一定</strong>是思维重组。真正发生的信号只有四个：你能用大白话讲清原本靠术语遮盖的概念、你做了一个跟以前不同的关键判断、你能预判变量改变后结果怎么变、以及你能一眼拆出同类工具的暗箱边界。
-          </p>
-        </blockquote>
+            <h2 id="sec-signal" class="scroll-mt-24">如何判断自己真的跨过了「工具搬运工」阶段？</h2>
+            <blockquote>
+              <p>
+                装了一个新插件，<strong>不是</strong>思维重组；写了一段 Prompt 让 AI 替你写完周报，<strong>不一定</strong>是思维重组。真正发生的信号只有四个：你能用大白话讲清原本靠术语遮盖的概念、你做了一个跟以前不同的关键判断、你能预判变量改变后结果怎么变、以及你能一眼拆出同类工具的暗箱边界。
+              </p>
+            </blockquote>
+          </div>
+
+          <!-- Next Reading Navigation -->
+          <div class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
+            {otherEssays.map((item) => (
+              <a
+                href={`/writing/${item.slug}/`}
+                class="press group block rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
+              >
+                <span class="font-mono text-[11px] text-[var(--brand-strong)]">{item.tag}</span>
+                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+                  {item.title}
+                </div>
+              </a>
+            ))}
+          </div>
+        </article>
+
+        <!-- Sticky Docs Right Rail -->
+        <aside class="hidden lg:sticky lg:top-24 lg:block">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <div class="mb-3 font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--faint)] uppercase">
+              On This Page
+            </div>
+            <nav aria-label="本文目录" class="flex flex-col gap-2">
+              {toc.map((item) => (
+                <a
+                  href={`#${item.id}`}
+                  class="text-[13px] leading-snug text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            <div class="mt-5 border-t border-[var(--border)] pt-4">
+              <div class="mb-2 font-mono text-[11px] text-[var(--faint)] uppercase">Related Tool</div>
+              <a
+                href="/works/#work-agent-workbench"
+                class="block text-[13px] font-medium text-[var(--brand-strong)] hover:underline"
+              >
+                多角色 Agent 协作工作台 →
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
-  </article>
+  </section>
 </BaseLayout>

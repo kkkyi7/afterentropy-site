@@ -3,29 +3,83 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ESSAYS } from '../../data/siteData';
 ---
 
-<BaseLayout title="深度专栏 Writing" description="Afterentropy 深度专栏：AI 商业影视工程实测、5 条 AI 协作心法与工业多 Agent 反熵增复盘。" activeNav="writing">
-  <section class="section-tight">
-    <div class="container-narrow">
-      <span class="eyebrow">Writing &amp; Field Notes</span>
-      <h1 class="serif" style="font-size: clamp(32px, 4vw, 42px); margin: 14px 0 10px;">深度专栏</h1>
-      <p class="section-desc" style="margin-bottom: 36px;">
-        不搬运新闻，不写「放在谁身上都成立」的正确废话。每一篇都钉死在真实日志、可复现数据与踩过的坑上。
-      </p>
+<BaseLayout
+  title="深度专栏 Writing"
+  description="Afterentropy 深度专栏：AI 商业影视工程实测、5 条 AI 协作心法与工业多 Agent 反熵增复盘。"
+  activeNav="writing"
+>
+  <!-- Editorial Header Band -->
+  <section class="w-full border-b border-[var(--rail)]">
+    <div class="rail-shell px-6 pt-12 pb-10 sm:px-10 sm:pt-14 sm:pb-12">
+      <i aria-hidden="true" class="rivet rivet-bl"></i>
+      <i aria-hidden="true" class="rivet rivet-br"></i>
 
-      <div class="writing-list">
-        {ESSAYS.map((e) => (
-          <a href={`/writing/${e.slug}/`} class="card w-item">
-            <div class="w-item-img">
-              <img src={e.image} alt={e.title} loading="lazy" />
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <span class="eyebrow">Writing &amp; Field Notes</span>
+          <h1 class="mt-4 mb-3 font-display text-[clamp(32px,4.5vw,48px)] leading-[1.12] font-normal tracking-[-0.025em] text-[var(--foreground)]">
+            深度专栏与实测笔记
+          </h1>
+          <p class="m-0 text-[15px] leading-[1.7] text-[var(--muted-foreground)]">
+            不搬运新闻，不写「放在谁身上都成立」的正确废话。每一篇都钉死在真实日志、可复现算力账单与踩过的工程坑上。
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 font-mono text-[12px] text-[var(--muted-foreground)]">
+          <span class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">
+            {ESSAYS.length} 篇深度长文
+          </span>
+          <span class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">
+            全部亲测可复现
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Essays List Band -->
+  <section class="w-full">
+    <div class="rail-shell px-6 py-10 sm:px-10 sm:py-14">
+      <div class="mx-auto flex max-w-4xl flex-col gap-6">
+        {ESSAYS.map((e, idx) => (
+          <a
+            href={`/writing/${e.slug}/`}
+            class="press group grid grid-cols-1 overflow-hidden rounded-[22px] border border-[var(--border)] bg-[var(--surface)] transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] md:grid-cols-[270px_minmax(0,1fr)]"
+          >
+            <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--stage)] md:aspect-auto md:h-full md:border-r md:border-b-0">
+              <img
+                src={e.image}
+                alt={e.title}
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              />
+              <span class="absolute top-3 left-3 rounded-full border border-white/15 bg-black/72 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-md">
+                NO.{String(idx + 1).padStart(2, '0')}
+              </span>
             </div>
-            <div class="w-item-body">
-              <div class="mono w-item-meta">
-                <span class="tag tag-brass">{e.tag}</span>
-                <span>{e.date} · 约 {e.readTime}</span>
+
+            <div class="flex flex-col p-6 sm:p-7">
+              <div class="mb-3 flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-medium text-[var(--brand-strong)]">
+                  {e.tag}
+                </span>
+                <span>{e.date}</span>
+                <span class="opacity-40">·</span>
+                <span>约 {e.readTime}</span>
               </div>
-              <h2 class="serif">{e.title}</h2>
-              <p>{e.summary}</p>
-              <span class="link-arrow">阅读全文 →</span>
+
+              <h2 class="mt-0 mb-3 font-display text-[22px] leading-[1.32] font-normal tracking-[-0.015em] text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-strong)]">
+                {e.title}
+              </h2>
+
+              <p class="mt-0 mb-5 flex-1 text-[14.5px] leading-[1.72] text-[var(--muted-foreground)]">
+                {e.summary}
+              </p>
+
+              <div class="flex items-center justify-between border-t border-[var(--border)] pt-4 text-[13.5px] font-medium text-[var(--brand-strong)]">
+                <span>阅读全文</span>
+                <span class="transition-transform group-hover:translate-x-1">→</span>
+              </div>
             </div>
           </a>
         ))}
@@ -33,18 +87,3 @@ import { ESSAYS } from '../../data/siteData';
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .writing-list { display: flex; flex-direction: column; gap: 22px; }
-  .w-item {
-    display: grid;
-    grid-template-columns: 240px 1fr;
-    overflow: hidden;
-  }
-  @media (max-width: 700px) { .w-item { grid-template-columns: 1fr; } }
-  .w-item-img img { width: 100%; height: 100%; object-fit: cover; min-height: 180px; }
-  .w-item-body { padding: 22px 24px; display: flex; flex-direction: column; }
-  .w-item-meta { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--fg-muted); margin-bottom: 10px; }
-  .w-item-body h2 { font-size: 20px; margin: 0 0 10px; line-height: 1.38; }
-  .w-item-body p { font-size: 14.5px; color: var(--fg-secondary); margin: 0 0 14px; flex: 1; }
-</style>

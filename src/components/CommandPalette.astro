@@ -41,13 +41,13 @@ const cmdData = {
           type="text"
           autocomplete="off"
           spellcheck="false"
-          placeholder="搜索作品、文章、实验室，或输入指令（如：徕卡 / 排程 / 熵值 / 音效）..."
+          placeholder="搜索作品、文章、实验室，或输入指令（如：徕卡 / 包装 / 功夫朋克 / 主题）..."
         />
       </div>
       <div id="cmd-list" class="cmd-list" role="listbox"></div>
       <div class="cmd-foot mono">
         <span>↑↓ 选择 · ENTER 执行</span>
-        <span>AFTERENTROPY OS v2.0</span>
+        <span>AFTERENTROPY OS v3.0</span>
       </div>
     </div>
 
@@ -61,7 +61,7 @@ const cmdData = {
           type="text"
           autocomplete="off"
           spellcheck="false"
-          placeholder="输入 help 查看全部命令，或试 entropy 0 / shape ae / play leica / mantras"
+          placeholder="输入 help 查看全部命令，或试 works / play leica / theme dark / mantras"
         />
       </form>
     </div>
@@ -99,9 +99,25 @@ const cmdData = {
       a.remove();
     };
 
+    const toggleTheme = (explicit) => {
+      const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      const next = explicit === 'light' || explicit === 'dark' ? explicit : (current === 'dark' ? 'light' : 'dark');
+      if (typeof window.__aeSetTheme === 'function') {
+        window.__aeSetTheme(next);
+      } else {
+        document.documentElement.dataset.theme = next;
+        document.documentElement.classList.toggle('dark', next === 'dark');
+        document.documentElement.style.colorScheme = next;
+        localStorage.setItem('ae-theme', next);
+        window.dispatchEvent(new CustomEvent('ae-theme-change', { detail: next }));
+        window.dispatchEvent(new Event('resize'));
+      }
+      return next;
+    };
+
     const ACTIONS = [
       { group: '快速导航', label: '首页 · Afterentropy 主舞台', kw: 'home 首页', hint: '/', run: () => navTo('/') },
-      { group: '快速导航', label: '全部精选作品集 (10)', kw: 'works 作品集 影视', hint: '/works/', run: () => navTo('/works/') },
+      { group: '快速导航', label: `全部精选作品集 (${cmdData.works.length})`, kw: 'works 作品集 影视 包装 工具', hint: '/works/', run: () => navTo('/works/') },
       { group: '交互实验室', label: '启动 APS 有限产能排程回放器', kw: 'aps 排程 甘特 实验室 demo', hint: 'LIVE', run: () => navTo('/demos/aps-replay/') },
       { group: '交互实验室', label: '打开离线 PMO 项目甘特图工作台', kw: 'pmo 甘特图 excel demo', hint: 'LIVE', run: () => navTo('/demos/pmo-viewer/') },
       { group: '快速导航', label: '深度专栏与实测文章', kw: 'writing blog 文章 专栏', hint: '/writing/', run: () => navTo('/writing/') },
@@ -119,6 +135,17 @@ const cmdData = {
       },
       {
         group: '影院直达',
+        label: '▶ 全屏播放《功夫朋克》Blender 黏土动态预演 (8s)',
+        kw: 'kungfupunk 功夫朋克 预演 blender 视频',
+        hint: 'VIDEO',
+        run: () => {
+          close();
+          window.__aeAudio?.play('shutter');
+          window.openMediaModal?.('video', '/media/kungfupunk-clay.mp4', '《功夫朋克》Blender 黏土动态预演');
+        },
+      },
+      {
+        group: '影院直达',
         label: '▶ 全屏播放《S16：我和朋友的两场决赛》(37 镜)',
         kw: 's16 lol 英雄联盟 决赛 短片',
         hint: 'VIDEO',
@@ -129,60 +156,12 @@ const cmdData = {
         },
       },
       {
-        group: '熵增引擎控制',
-        label: '坍缩背景粒子为「绝对秩序」(Entropy → 0%)',
-        kw: 'entropy 0 order 秩序 粒子 坍缩',
-        hint: 'S = 0.00',
-        run: () => {
-          window.__aeAudio?.play('collapse');
-          window.__aeEntropy?.setEntropy(0, true);
-          window.__aeEntropy?.pulse();
-          close();
-        },
-      },
-      {
-        group: '熵增引擎控制',
-        label: '释放背景粒子为「高熵混沌」(Entropy → 100%)',
-        kw: 'entropy 100 chaos 混沌 粒子 释放',
-        hint: 'S = 1.00',
-        run: () => {
-          window.__aeAudio?.play('toggle');
-          window.__aeEntropy?.setEntropy(100, true);
-          close();
-        },
-      },
-      {
-        group: '熵增引擎控制',
-        label: '切换粒子晶格形态 → AE 几何徽章',
-        kw: 'shape ae 徽章 形态',
-        hint: 'AE',
-        run: () => {
-          window.__aeAudio?.play('collapse');
-          window.__aeEntropy?.setShape('ae');
-          close();
-        },
-      },
-      {
-        group: '熵增引擎控制',
-        label: '切换粒子晶格形态 → APS 排程波纹',
-        kw: 'shape gantt 排程 波纹',
-        hint: 'GANTT',
-        run: () => {
-          window.__aeAudio?.play('collapse');
-          window.__aeEntropy?.setShape('gantt');
-          close();
-        },
-      },
-      {
         group: '系统偏好',
-        label: '切换明暗主题（黑曜石暗调 / 暖纸浅色）',
+        label: '切换浅色 / 深色主题（Daylight Glass / Obsidian Dark）',
         kw: 'theme dark light 主题 暗黑 浅色',
         hint: 'THEME',
         run: () => {
-          const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-          document.documentElement.dataset.theme = next;
-          localStorage.setItem('ae-theme', next);
-          document.dispatchEvent(new CustomEvent('ae:theme-change'));
+          toggleTheme();
           window.__aeAudio?.play('toggle');
           close();
         },
@@ -197,6 +176,20 @@ const cmdData = {
           close();
         },
       },
+      ...cmdData.works.slice(0, 8).map((w) => ({
+        group: '精选作品',
+        label: w.title,
+        kw: `${w.title} ${w.cat} ${w.id}`,
+        hint: w.cat,
+        run: () => {
+          if (w.video) {
+            close();
+            window.openMediaModal?.('video', w.video, w.title);
+          } else {
+            navTo(w.href || '/works/');
+          }
+        },
+      })),
       ...cmdData.essays.map((e) => ({
         group: '深度文章',
         label: e.title,
@@ -262,8 +255,8 @@ const cmdData = {
       } else {
         if (cliOut && !cliOut.dataset.booted) {
           cliOut.dataset.booted = '1';
-          appendCli('AFTERENTROPY OS v2.0 (Cloudflare Edge · Astro Static)', 'dim');
-          appendCli('输入 `help` 查看可用命令，例如：entropy 0 · shape ae · play leica · mantras', 'brass');
+          appendCli('AFTERENTROPY OS v3.0 (Cloudflare Edge · Astro 5 · WebGL2 Liquid Glass)', 'dim');
+          appendCli('输入 `help` 查看可用命令，例如：works · play leica · theme dark · mantras', 'accent');
         }
         setTimeout(() => cliInput?.focus(), 10);
       }
@@ -290,46 +283,27 @@ const cmdData = {
 
       if (head === 'help' || head === '?') {
         appendCli('可用命令：');
-        appendCli('  whoami                  — KIzty 个人双主线简介');
-        appendCli('  works / ls              — 列出全部核心作品');
-        appendCli('  entropy <0-100>         — 实时控制背景粒子熵值（如 entropy 0）');
-        appendCli('  shape <lattice|gantt|ae>— 切换粒子秩序几何阵型');
-        appendCli('  play <leica|s16|taolizi|zenthy> — 全屏播放影片');
-        appendCli('  aps / pmo               — 跳转在线交互实验室');
-        appendCli('  mantras                 — 输出 5 条 AI 协作心法');
-        appendCli('  audio <on|off>          — 开关机械微音效');
-        appendCli('  theme <dark|light>      — 切换明暗主题');
-        appendCli('  clear                   — 清屏');
+        appendCli('  whoami                          — KIzty 个人双主线简介');
+        appendCli('  works / ls                      — 列出全部核心作品');
+        appendCli('  play <leica|kungfupunk|s16|taolizi|zenthy> — 全屏播放影片');
+        appendCli('  aps / pmo                       — 跳转在线交互实验室');
+        appendCli('  mantras                         — 输出 5 条 AI 协作心法');
+        appendCli('  audio <on|off>                  — 开关机械微音效');
+        appendCli('  theme <light|dark>              — 切换浅色/深色主题');
+        appendCli('  clear                           — 清屏');
       } else if (head === 'whoami') {
-        appendCli('KIzty (24) · Afterentropy / Zenthy', 'brass');
+        appendCli('KIzty · Afterentropy / Zenthy', 'accent');
         appendCli('白天：工业供应链 APS/MRP 有限产能排程解决方案（15+ 跨行业建模场景）');
-        appendCli('晚上：Colab L4 商业 3D+AI 影视、科普动画与零后端交互网页工具');
+        appendCli('晚上：Blender + AI 商业影视、新国潮老字号包装、原创 IP 与桌面/Web 开源工具');
       } else if (head === 'ls' || head === 'works') {
         cmdData.works.forEach((w, i) => appendCli(`  [${String(i + 1).padStart(2, '0')}] (${w.cat}) ${w.title}`));
-        appendCli('提示：输入 play leica 或 play s16 可直接播放成片，或输入 aps / pmo 进实验室。', 'dim');
+        appendCli('提示：输入 play leica 或 play kungfupunk 直接播放成片，或输入 aps / pmo 进实验室。', 'dim');
       } else if (head === 'mantras') {
-        cmdData.mantras.forEach((m) => appendCli(`  ${m}`, 'brass'));
-      } else if (head === 'entropy') {
-        const v = Number(arg);
-        if (Number.isNaN(v)) {
-          appendCli(`当前熵值 S = ${(window.__aeEntropy?.getEntropy() ?? 58) / 100}. 用法: entropy 0 或 entropy 100`);
-        } else {
-          window.__aeEntropy?.setEntropy(v, true);
-          window.__aeEntropy?.pulse();
-          window.__aeAudio?.play(v < 40 ? 'collapse' : 'toggle');
-          appendCli(`✓ 粒子场熵值已更新为 ${Math.max(0, Math.min(100, Math.round(v)))}%`, 'ok');
-        }
-      } else if (head === 'shape') {
-        if (['lattice', 'gantt', 'ae'].includes(arg)) {
-          window.__aeEntropy?.setShape(arg);
-          window.__aeAudio?.play('collapse');
-          appendCli(`✓ 粒子秩序阵型已坍缩为 [${arg.toUpperCase()}]`, 'ok');
-        } else {
-          appendCli('可选形态: shape lattice | shape gantt | shape ae');
-        }
+        cmdData.mantras.forEach((m) => appendCli(`  ${m}`, 'accent'));
       } else if (head === 'play') {
         const map = {
           leica: ['/media/leica-directors-cut.mp4', '《雨夜东京》徕卡复古商业大片（16.5s）'],
+          kungfupunk: ['/media/kungfupunk-clay.mp4', '《功夫朋克》Blender 黏土动态预演'],
           s16: ['/media/s16-finals.mp4', '《S16：我和朋友的两场决赛》1080p'],
           taolizi: ['/media/taolizi-promo.mp4', '桃栗子 TAOLIZI 7 秒宣传片'],
           zenthy: ['/media/zenthy-009.mp4', 'Zenthy No.009 科普短视频'],
@@ -340,7 +314,7 @@ const cmdData = {
           window.__aeAudio?.play('shutter');
           window.openMediaModal?.('video', hit[0], hit[1]);
         } else {
-          appendCli('可播放片源: play leica | play s16 | play taolizi | play zenthy');
+          appendCli('可播放片源: play leica | play kungfupunk | play s16 | play taolizi | play zenthy');
         }
       } else if (head === 'aps') {
         navTo('/demos/aps-replay/');
@@ -351,10 +325,7 @@ const cmdData = {
         window.__aeAudio?.setEnabled(on);
         appendCli(`✓ 机械微音效已${on ? '开启 (ON)' : '关闭 (OFF)'}`, 'ok');
       } else if (head === 'theme') {
-        const next = arg === 'light' || arg === 'dark' ? arg : (document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem('ae-theme', next);
-        document.dispatchEvent(new CustomEvent('ae:theme-change'));
+        const next = toggleTheme(arg);
         appendCli(`✓ 主题已切换为 ${next}`, 'ok');
       } else if (head === 'clear') {
         if (cliOut) cliOut.innerHTML = '';
@@ -460,7 +431,7 @@ const cmdData = {
     position: fixed;
     inset: 0;
     z-index: 120;
-    background: rgba(5, 6, 9, 0.72);
+    background: rgba(8, 9, 10, 0.45);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     display: none;
@@ -468,17 +439,23 @@ const cmdData = {
     justify-content: center;
     padding: min(12vh, 100px) 18px 24px;
   }
+  :global([data-theme="dark"]) .cmd-backdrop {
+    background: rgba(5, 6, 8, 0.72);
+  }
   .cmd-backdrop.open { display: flex; }
 
   .cmd-shell {
     width: 100%;
     max-width: 640px;
-    background: color-mix(in srgb, var(--bg-card) 94%, #000);
-    border: 1px solid var(--brass-border);
-    border-radius: 16px;
-    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 163, 89, 0.12);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    box-shadow: 0 28px 80px rgba(10, 20, 40, 0.18), 0 0 0 1px var(--border);
     overflow: hidden;
     animation: cmdPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global([data-theme="dark"]) .cmd-shell {
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border);
   }
   @keyframes cmdPop {
     from { opacity: 0; transform: translateY(-8px) scale(0.98); }
@@ -491,25 +468,26 @@ const cmdData = {
     align-items: center;
     padding: 10px 14px;
     border-bottom: 1px solid var(--border);
-    background: var(--bg-elevated);
+    background: var(--muted);
   }
   .cmd-tabs { display: flex; gap: 6px; }
   .cmd-tab {
     border: 1px solid transparent;
     background: transparent;
-    color: var(--fg-muted);
+    color: var(--muted-foreground);
     padding: 4px 10px;
-    border-radius: 7px;
+    border-radius: 999px;
     font-size: 12px;
     cursor: pointer;
+    transition: all 0.15s;
   }
   .cmd-tab.active {
-    background: var(--brass-soft);
-    border-color: var(--brass-border);
-    color: var(--brass);
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--foreground);
     font-weight: 600;
   }
-  .cmd-hints { display: flex; gap: 10px; font-size: 11px; color: var(--fg-muted); }
+  .cmd-hints { display: flex; gap: 10px; font-size: 11px; color: var(--muted-foreground); }
 
   .cmd-input-row {
     display: flex;
@@ -518,13 +496,13 @@ const cmdData = {
     padding: 14px 16px;
     border-bottom: 1px solid var(--border);
   }
-  .cmd-prompt { color: var(--brass); font-size: 16px; }
+  .cmd-prompt { color: var(--brand-strong); font-size: 15px; }
   #cmd-input {
     width: 100%;
     border: 0;
     background: transparent;
-    color: var(--fg);
-    font-size: 15px;
+    color: var(--foreground);
+    font-size: 14.5px;
     outline: none;
     font-family: inherit;
   }
@@ -538,16 +516,16 @@ const cmdData = {
     font-size: 10.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--fg-muted);
+    color: var(--muted-foreground);
     padding: 8px 10px 4px;
   }
   .cmd-list :global(.cmd-row) {
     width: 100%;
     border: 0;
     background: transparent;
-    color: var(--fg);
+    color: var(--foreground);
     padding: 9px 12px;
-    border-radius: 9px;
+    border-radius: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -557,19 +535,19 @@ const cmdData = {
     cursor: pointer;
   }
   .cmd-list :global(.cmd-row.active) {
-    background: var(--brass-soft);
-    color: var(--brass);
+    background: var(--muted);
+    color: var(--brand-strong);
   }
   .cmd-list :global(.cmd-row-hint) {
     font-size: 11px;
-    color: var(--fg-muted);
+    color: var(--muted-foreground);
     flex-shrink: 0;
   }
   .cmd-list :global(.cmd-empty) {
     padding: 28px 14px;
     text-align: center;
     font-size: 12.5px;
-    color: var(--fg-muted);
+    color: var(--muted-foreground);
   }
 
   .cmd-foot {
@@ -577,9 +555,9 @@ const cmdData = {
     justify-content: space-between;
     padding: 9px 14px;
     border-top: 1px solid var(--border);
-    background: var(--bg-elevated);
+    background: var(--muted);
     font-size: 11px;
-    color: var(--fg-muted);
+    color: var(--muted-foreground);
   }
 
   /* CLI mode */
@@ -589,30 +567,30 @@ const cmdData = {
     padding: 14px 16px;
     font-size: 12.5px;
     line-height: 1.65;
-    background: #07080b;
-    color: #d7d5ce;
+    background: #08090a;
+    color: #e4e4e7;
   }
   .cli-out :global(.cli-line) { white-space: pre-wrap; margin-bottom: 3px; }
-  .cli-out :global(.cli-line.dim) { color: #706f6a; }
-  .cli-out :global(.cli-line.brass) { color: #d4a359; }
-  .cli-out :global(.cli-line.ok) { color: #34b885; }
-  .cli-out :global(.cli-line.err) { color: #ef6461; }
-  .cli-out :global(.cli-line.cmd-echo) { color: #fff; margin-top: 8px; font-weight: 600; }
+  .cli-out :global(.cli-line.dim) { color: #7c7d85; }
+  .cli-out :global(.cli-line.accent) { color: #7cb0ff; }
+  .cli-out :global(.cli-line.ok) { color: #4fd6a0; }
+  .cli-out :global(.cli-line.err) { color: #f58aa6; }
+  .cli-out :global(.cli-line.cmd-echo) { color: #ffffff; margin-top: 8px; font-weight: 600; }
 
   .cli-form {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 12px 16px;
-    background: #0b0d12;
+    background: #0d0e10;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
-  .cli-ps { color: #d4a359; font-size: 12.5px; flex-shrink: 0; }
+  .cli-ps { color: #3291ff; font-size: 12.5px; flex-shrink: 0; }
   #cli-input {
     width: 100%;
     border: 0;
     background: transparent;
-    color: #fff;
+    color: #f4f4f5;
     font-family: inherit;
     font-size: 13px;
     outline: none;
