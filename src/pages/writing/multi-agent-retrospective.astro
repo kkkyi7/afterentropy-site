@@ -23,10 +23,16 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'multi-agent-retrospective')
       <i aria-hidden="true" class="rivet rivet-bl"></i>
       <i aria-hidden="true" class="rivet rivet-br"></i>
 
-      <a href="/writing/" class="link-arrow mb-5 inline-flex">← 返回专栏列表</a>
+      <a
+        href="/writing/"
+        class="mb-5 inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>返回专栏列表</span>
+      </a>
 
       <div class="mb-3 flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[var(--muted-foreground)]">
-        <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-medium text-[var(--brand-strong)]">
+        <span class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--muted)] px-2.5 py-0.5 font-medium text-[var(--foreground)]/88">
           供应链 × Agent
         </span>
         <span>2026-11-20</span>
@@ -38,28 +44,28 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'multi-agent-retrospective')
         63.8 亿 Token 之后的反熵增复盘：多 Agent 协作与工业排程建模的真实工程陷阱
       </h1>
 
-      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">TOKENS AUDITED</div>
-          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--brand-strong)]">6.38B+</div>
+      <div class="mt-6 grid grid-cols-2 divide-x divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] sm:grid-cols-4 sm:divide-y-0">
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">审计会话规模</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">63.8 亿+ Tokens</div>
         </div>
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">APS / MRP SCENES</div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">建模业务场景</div>
           <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">15+ 制造场景</div>
         </div>
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">CIRCUIT BREAKER</div>
-          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--kind-fixed)]">30 轮熔断</div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">上下文治理</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">30 轮会话熔断</div>
         </div>
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">COMPLIANCE</div>
-          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--kind-new)]">100% 脱敏</div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">数据合规边界</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">100% 脱敏隔离</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Docs Body + Sticky TOC Rail Band -->
+  <!-- Article Body + Sticky TOC Rail Band -->
   <section class="w-full">
     <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
       <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
@@ -116,8 +122,8 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'multi-agent-retrospective')
                 href={`/writing/${item.slug}/`}
                 class="press group block rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
               >
-                <span class="font-mono text-[11px] text-[var(--brand-strong)]">{item.tag}</span>
-                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+                <span class="font-mono text-[11px] text-[var(--faint)]">{item.tag}</span>
+                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)]">
                   {item.title}
                 </div>
               </a>
@@ -125,11 +131,11 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'multi-agent-retrospective')
           </div>
         </article>
 
-        <!-- Sticky Docs Right Rail -->
+        <!-- Sticky Editorial Right Rail -->
         <aside class="hidden lg:sticky lg:top-24 lg:block">
           <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div class="mb-3 font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--faint)] uppercase">
-              On This Page
+            <div class="mb-3 font-mono text-[11.5px] font-medium tracking-[0.06em] text-[var(--faint)]">
+              本文目录
             </div>
             <nav aria-label="本文目录" class="flex flex-col gap-2">
               {toc.map((item) => (
@@ -142,17 +148,17 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'multi-agent-retrospective')
               ))}
             </nav>
 
-            <div class="mt-5 border-t border-[var(--border)] pt-4 space-y-2">
-              <div class="font-mono text-[11px] text-[var(--faint)] uppercase">Live Companion</div>
+            <div class="mt-5 space-y-2 border-t border-[var(--border)] pt-4">
+              <div class="font-mono text-[11px] text-[var(--faint)]">关联工具与实验</div>
               <a
                 href="/demos/aps-replay/"
-                class="block text-[13px] font-medium text-[var(--brand-strong)] hover:underline"
+                class="block text-[13px] font-medium text-[var(--foreground)] underline-offset-4 hover:underline"
               >
                 体验 APS 排程回放器 →
               </a>
               <a
                 href="/works/#work-agent-workbench"
-                class="block text-[13px] font-medium text-[var(--brand-strong)] hover:underline"
+                class="block text-[13px] font-medium text-[var(--foreground)] underline-offset-4 hover:underline"
               >
                 查看多角色 Agent 工作台 →
               </a>

@@ -2,21 +2,37 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowUpRight,
   Expand,
+  Factory,
+  FileText,
   Film,
   Layers,
   Moon,
   Package,
+  Palette,
   Play,
   RotateCcw,
   Search,
-  Sparkles,
   Sun,
   Wrench,
-  Factory,
-  Palette,
 } from 'lucide-react';
-import { GlassButton, GlassTabs, type GlassTabOption } from '@/components/liquid-glass';
+import {
+  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+  GlassTabs,
+  type GlassTabOption,
+} from '@/components/liquid-glass';
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from '@/components/liquid-glass/glass-dialog';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
 import {
   CATEGORY_FILTERS,
   WORKS,
@@ -26,6 +42,8 @@ import {
 } from '@/data/siteData';
 
 type FilterId = 'all' | WorkCategory;
+type ScopeMode = 'all' | 'dec2026' | 'interactive';
+type SortMode = 'curated' | 'newest' | 'gallery';
 
 const TAB_LABEL_OVERRIDE: Partial<Record<FilterId, string>> = {
   all: '全部',
@@ -42,15 +60,11 @@ const TAB_ICONS: Record<FilterId, ReactNode> = {
   'supply-chain': <Factory className="size-3.5" />,
 };
 
-function badgeClass(badge: WorkBadge): string {
-  if (badge === 'New') {
-    return 'border-[color-mix(in_srgb,var(--kind-new)_38%,transparent)] bg-[color-mix(in_srgb,var(--kind-new)_12%,var(--surface))] text-[var(--kind-new)]';
-  }
-  if (badge === 'Live') {
-    return 'border-[color-mix(in_srgb,var(--brand)_42%,transparent)] bg-[color-mix(in_srgb,var(--brand)_12%,var(--surface))] text-[var(--brand-strong)]';
-  }
-  return 'border-[color-mix(in_srgb,var(--kind-improved)_40%,transparent)] bg-[color-mix(in_srgb,var(--kind-improved)_12%,var(--surface))] text-[var(--kind-improved)]';
-}
+const BADGE_META: Record<WorkBadge, { label: string; dotClass: string }> = {
+  New: { label: '新作', dotClass: 'bg-[#4fd6a0]' },
+  Live: { label: '在线', dotClass: 'bg-[#4fd6a0]' },
+  Updated: { label: '更新', dotClass: 'bg-white/75' },
+};
 
 function openModal(type: 'video' | 'image', src: string, title: string) {
   window.__aeAudio?.play('shutter');
@@ -61,9 +75,10 @@ interface WorkCardProps {
   work: WorkItem;
   isDark: boolean;
   isHighlighted: boolean;
+  onInspect: (work: WorkItem) => void;
 }
 
-function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
+function WorkCard({ work, isDark, isHighlighted, onInspect }: WorkCardProps) {
   const [selectedGalleryIdx, setSelectedGalleryIdx] = useState<number | null>(null);
   const [videoHovering, setVideoHovering] = useState(false);
 
@@ -100,13 +115,14 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
     work.actionHref && (work.actionHref.endsWith('.webp') || work.actionHref.endsWith('.mp4'))
   );
   const isActionVideo = Boolean(work.actionHref && work.actionHref.endsWith('.mp4'));
+  const badgeInfo = work.badge ? BADGE_META[work.badge] : null;
 
   return (
     <article
       id={`work-${work.id}`}
       className={`group flex flex-col overflow-hidden rounded-[22px] border bg-[var(--surface)] transition-[border-color,box-shadow,transform] duration-200 scroll-mt-24 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] ${
         isHighlighted
-          ? 'border-[var(--brand)] ring-2 ring-[var(--brand)]/25'
+          ? 'border-[var(--foreground)] ring-2 ring-[var(--foreground)]/15'
           : 'border-[var(--border)]'
       }`}
     >
@@ -123,7 +139,7 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
         <button
           type="button"
           onClick={() => openModal('image', activeImage, `${work.title} · ${activeCaption}`)}
-          className="relative block h-full w-full cursor-zoom-in overflow-hidden border-0 bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand)]"
+          className="relative block h-full w-full cursor-zoom-in overflow-hidden border-0 bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--foreground)]"
           aria-label={`放大查看 ${work.title}`}
         >
           <img
@@ -145,19 +161,15 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
         </button>
 
-        {/* Top-left Category & Status Badges */}
+        {/* Top-left Category & Calm Monochrome Status Badges */}
         <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center rounded-full border border-white/15 bg-black/70 px-2.5 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-md">
+          <span className="inline-flex items-center rounded-full border border-white/15 bg-black/72 px-2.5 py-1 font-mono text-[11px] font-medium text-white backdrop-blur-md">
             {work.categoryLabel}
           </span>
-          {work.badge && (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold backdrop-blur-md ${badgeClass(
-                work.badge
-              )}`}
-            >
-              <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-              {work.badge}
+          {badgeInfo && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-black/72 px-2.5 py-1 font-mono text-[11px] font-medium text-white/95 backdrop-blur-md">
+              <span className={`size-1.5 rounded-full ${badgeInfo.dotClass}`} aria-hidden="true" />
+              {badgeInfo.label}
             </span>
           )}
         </div>
@@ -167,7 +179,7 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
           {work.lightImage && selectedGalleryIdx === null && (
             <span className="pointer-events-none inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/68 px-2.5 py-1 font-mono text-[10.5px] text-white backdrop-blur-md">
               {isDark ? <Moon className="size-3" /> : <Sun className="size-3" />}
-              {isDark ? 'Dark UI' : 'Light UI'}
+              {isDark ? '深色实机' : '浅色实机'}
             </span>
           )}
           <button
@@ -183,7 +195,7 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
 
         {/* Bottom Caption & Video Play CTA */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-end justify-between gap-2">
-          <span className="truncate rounded-full bg-black/55 px-2.5 py-1 font-mono text-[11px] text-white/90 backdrop-blur-md">
+          <span className="truncate rounded-full bg-black/58 px-2.5 py-1 font-mono text-[11px] text-white/90 backdrop-blur-md">
             {work.year}
             {hasGallery ? ` · ${activeGalleryIdx + 1}/${work.gallery!.length}` : ''}
           </span>
@@ -195,7 +207,7 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
                 e.stopPropagation();
                 openModal('video', work.video!, work.title);
               }}
-              className="press pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/78 px-3 py-1.5 font-mono text-[11.5px] font-medium text-white shadow-sm backdrop-blur-md transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand)]"
+              className="press pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/78 px-3 py-1.5 font-mono text-[11.5px] font-medium text-white shadow-sm backdrop-blur-md transition-colors hover:border-white/55 hover:bg-black/92"
             >
               <Play className="size-3 fill-current" />
               有声播放
@@ -220,7 +232,7 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
                 title={item.label}
                 className={`press group/thumb flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border p-1 pr-2.5 text-left transition-all ${
                   active
-                    ? 'border-[var(--brand)] bg-[var(--surface)] text-[var(--foreground)] shadow-xs'
+                    ? 'border-[var(--foreground)]/55 bg-[var(--surface)] text-[var(--foreground)] shadow-xs'
                     : 'border-[var(--border)] bg-[var(--surface)]/65 text-[var(--muted-foreground)] hover:border-[var(--border-strong)] hover:text-[var(--foreground)]'
                 }`}
               >
@@ -241,11 +253,12 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
 
       {/* Card Body */}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+        {/* Swiss-Monochrome Architectural Spec Cells */}
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
           {work.metrics.map((metric) => (
             <span
               key={metric}
-              className="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_28%,transparent)] bg-[color-mix(in_srgb,var(--brand)_9%,var(--surface))] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--brand-strong)]"
+              className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--muted)]/60 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--foreground)]/88"
             >
               {metric}
             </span>
@@ -255,7 +268,7 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
         <h2 className="m-0 font-display text-[20px] leading-[1.3] font-normal tracking-[-0.015em] text-[var(--foreground)]">
           {work.title}
         </h2>
-        <p className="mt-1.5 mb-0 text-[13px] leading-snug font-medium text-[var(--brand-strong)]">
+        <p className="mt-1.5 mb-0 text-[13px] leading-snug font-medium text-[var(--foreground)]/72">
           {work.subtitle}
         </p>
         <p className="mt-3 mb-5 flex-1 text-[14px] leading-[1.68] text-[var(--muted-foreground)]">
@@ -264,7 +277,7 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
           <div className="flex flex-wrap gap-1.5">
-            {work.tags.slice(0, 4).map((tag) => (
+            {work.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
                 className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--muted)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--muted-foreground)]"
@@ -274,28 +287,48 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
             ))}
           </div>
 
-          {work.actionHref && work.actionLabel && (
-            isActionMedia ? (
-              <button
-                type="button"
-                onClick={() => openModal(isActionVideo ? 'video' : 'image', work.actionHref!, work.title)}
-                className="press inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--muted)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand-strong)]"
-              >
-                {isActionVideo ? <Play className="size-3" /> : <Expand className="size-3" />}
-                <span>{work.actionLabel}</span>
-              </button>
-            ) : (
-              <a
-                href={work.actionHref}
-                target={work.external ? '_blank' : undefined}
-                rel={work.external ? 'noopener noreferrer' : undefined}
-                className="press inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--muted)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand-strong)]"
-              >
-                <span>{work.actionLabel}</span>
-                <ArrowUpRight className="size-3.5" />
-              </a>
-            )
-          )}
+          <GlassButtonGroup
+            aria-label={`${work.title} 操作`}
+            material="clear"
+            size="sm"
+          >
+            <GlassButtonGroupItem
+              onClick={() => {
+                window.__aeAudio?.play('tick');
+                onInspect(work);
+              }}
+            >
+              <FileText className="size-3.5" />
+              档案规格
+            </GlassButtonGroupItem>
+
+            {work.actionHref && work.actionLabel && (
+              <>
+                <GlassButtonGroupSeparator />
+                {isActionMedia ? (
+                  <GlassButtonGroupItem
+                    onClick={() =>
+                      openModal(isActionVideo ? 'video' : 'image', work.actionHref!, work.title)
+                    }
+                  >
+                    {isActionVideo ? <Play className="size-3" /> : <Expand className="size-3" />}
+                    {work.actionLabel}
+                  </GlassButtonGroupItem>
+                ) : (
+                  <GlassButtonGroupItem asChild>
+                    <a
+                      href={work.actionHref}
+                      target={work.external ? '_blank' : undefined}
+                      rel={work.external ? 'noopener noreferrer' : undefined}
+                    >
+                      <span>{work.actionLabel}</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </a>
+                  </GlassButtonGroupItem>
+                )}
+              </>
+            )}
+          </GlassButtonGroup>
         </div>
       </div>
     </article>
@@ -305,8 +338,10 @@ function WorkCard({ work, isDark, isHighlighted }: WorkCardProps) {
 export default function WorksExplorer() {
   const [category, setCategory] = useState<FilterId>('all');
   const [query, setQuery] = useState('');
-  const [onlyNew, setOnlyNew] = useState(false);
+  const [scope, setScope] = useState<ScopeMode>('all');
+  const [sortMode, setSortMode] = useState<SortMode>('curated');
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [inspectedWork, setInspectedWork] = useState<WorkItem | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof document === 'undefined') return false;
     return document.documentElement.dataset.theme === 'dark';
@@ -382,9 +417,10 @@ export default function WorksExplorer() {
 
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return WORKS.filter((w) => {
+    const list = WORKS.filter((w) => {
       if (category !== 'all' && w.category !== category) return false;
-      if (onlyNew && w.badge !== 'New' && w.badge !== 'Updated') return false;
+      if (scope === 'dec2026' && w.badge !== 'New' && w.badge !== 'Updated') return false;
+      if (scope === 'interactive' && w.badge !== 'Live' && !w.video) return false;
       if (!q) return true;
       const haystack = [
         w.title,
@@ -399,40 +435,50 @@ export default function WorksExplorer() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [category, onlyNew, query]);
 
-  const hasFilters = category !== 'all' || query.trim() !== '' || onlyNew;
+    if (sortMode === 'newest') {
+      return [...list].sort((a, b) => b.year.localeCompare(a.year));
+    }
+    if (sortMode === 'gallery') {
+      return [...list].sort((a, b) => (b.gallery?.length ?? 0) - (a.gallery?.length ?? 0));
+    }
+    return list;
+  }, [category, query, scope, sortMode]);
+
+  const hasFilters =
+    category !== 'all' || query.trim() !== '' || scope !== 'all' || sortMode !== 'curated';
 
   const resetFilters = () => {
     window.__aeAudio?.play('toggle');
     setCategory('all');
     setQuery('');
-    setOnlyNew(false);
+    setScope('all');
+    setSortMode('curated');
   };
 
   return (
     <div className="space-y-8">
-      {/* Liquid Glass Filter & Search Stage */}
+      {/* Liquid Glass Filter, Search, Scope Group & Select Stage */}
       <div className="relative overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--stage)] p-4 sm:p-6">
-        {/* Real child div so WebGL2 dom-snapshot captures and refracts the 40px architectural grid */}
         <div className="stage-grid pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div className="relative z-10 flex flex-col gap-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            {/* Scroll-safe container around real WebGL2 GlassTabs */}
-            <div className="-mx-1 max-w-full overflow-x-auto px-1 py-1.5">
-              <GlassTabs<FilterId>
-                aria-label="作品分类筛选"
-                value={category}
-                onValueChange={(next) => {
-                  window.__aeAudio?.play('tick');
-                  setCategory(next);
-                }}
-                options={tabOptions}
-                size="md"
-              />
-            </div>
+          {/* Row 1: GlassTabs Category Lens */}
+          <div className="-mx-1 max-w-full overflow-x-auto px-1 py-1">
+            <GlassTabs<FilterId>
+              aria-label="作品分类筛选"
+              value={category}
+              onValueChange={(next) => {
+                window.__aeAudio?.play('tick');
+                setCategory(next);
+              }}
+              options={tabOptions}
+              size="md"
+            />
+          </div>
 
+          {/* Row 2: GlassInput + GlassButtonGroup Scope + GlassSelect Sort */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-2.5">
               <GlassInput
                 value={query}
@@ -444,44 +490,80 @@ export default function WorksExplorer() {
                 start={<Search className="size-4" />}
                 className="w-full sm:w-72"
               />
-              <GlassButton
-                size="md"
-                material={onlyNew ? 'tinted' : 'clear'}
-                icon={<Sparkles className="size-3.5" />}
-                iconPosition="start"
-                onClick={() => {
-                  window.__aeAudio?.play('toggle');
-                  setOnlyNew((v) => !v);
+
+              <GlassButtonGroup aria-label="档案范围切换" material="clear" size="md">
+                <GlassButtonGroupItem
+                  onClick={() => {
+                    window.__aeAudio?.play('tick');
+                    setScope('all');
+                  }}
+                  className={scope === 'all' ? 'font-bold underline underline-offset-4' : 'opacity-75'}
+                >
+                  全部档案
+                </GlassButtonGroupItem>
+                <GlassButtonGroupSeparator />
+                <GlassButtonGroupItem
+                  onClick={() => {
+                    window.__aeAudio?.play('tick');
+                    setScope((s) => (s === 'dec2026' ? 'all' : 'dec2026'));
+                  }}
+                  className={scope === 'dec2026' ? 'font-bold underline underline-offset-4' : 'opacity-75'}
+                >
+                  2026.12 新作
+                </GlassButtonGroupItem>
+                <GlassButtonGroupSeparator />
+                <GlassButtonGroupItem
+                  onClick={() => {
+                    window.__aeAudio?.play('tick');
+                    setScope((s) => (s === 'interactive' ? 'all' : 'interactive'));
+                  }}
+                  className={scope === 'interactive' ? 'font-bold underline underline-offset-4' : 'opacity-75'}
+                >
+                  在线与成片
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
+            </div>
+
+            <div className="w-full sm:w-52">
+              <GlassSelect
+                label={<span className="sr-only">排序方式</span>}
+                tempo="quick"
+                value={sortMode}
+                onValueChange={(v) => {
+                  if (v === 'curated' || v === 'newest' || v === 'gallery') {
+                    window.__aeAudio?.play('tick');
+                    setSortMode(v);
+                  }
                 }}
-                className={
-                  onlyNew
-                    ? 'bg-[#0a6cff] text-white dark:bg-[#3291ff] dark:text-white'
-                    : ''
-                }
-              >
-                2026.12 上新
-              </GlassButton>
+                options={[
+                  { value: 'curated', label: '排序：精选主推序' },
+                  { value: 'newest', label: '排序：时间由近及远' },
+                  { value: 'gallery', label: '排序：多图全案优先' },
+                ]}
+                className="!w-full !gap-0 [&>label]:sr-only [&_button]:!h-10 [&_button]:!text-[13.5px]"
+              />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rail)] pt-3 text-[12px] text-[var(--muted-foreground)]">
             <div className="flex flex-wrap items-center gap-2 font-mono">
               <span>
-                显示 <strong className="text-[var(--foreground)]">{filteredWorks.length}</strong> / {WORKS.length} 项作品
+                当前呈现 <strong className="text-[var(--foreground)]">{filteredWorks.length}</strong> / {WORKS.length} 项档案
               </span>
               <span className="opacity-40">·</span>
-              <span>点击卡片大图可灯箱放大，多图项目支持底部缩略图切换</span>
+              <span>点击主图可全屏灯箱放大，点击「档案规格」可打开玻璃规格卡</span>
             </div>
 
             {hasFilters && (
-              <button
-                type="button"
+              <GlassButton
+                size="sm"
+                material="clear"
+                icon={<RotateCcw className="size-3.5" />}
+                iconPosition="start"
                 onClick={resetFilters}
-                className="press inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 font-mono text-[11.5px] text-[var(--foreground)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand-strong)]"
               >
-                <RotateCcw className="size-3" />
                 重置筛选
-              </button>
+              </GlassButton>
             )}
           </div>
         </div>
@@ -496,6 +578,7 @@ export default function WorksExplorer() {
               work={work}
               isDark={isDark}
               isHighlighted={highlightedId === work.id}
+              onInspect={setInspectedWork}
             />
           ))}
         </div>
@@ -519,6 +602,101 @@ export default function WorksExplorer() {
           </GlassButton>
         </div>
       )}
+
+      {/* Controlled Liquid Glass Spec Sheet Dialog */}
+      <GlassDialog
+        open={inspectedWork !== null}
+        onOpenChange={(open) => {
+          if (!open) setInspectedWork(null);
+        }}
+      >
+        <GlassDialogContent className="!w-[min(34rem,calc(100%-2rem))]">
+          {inspectedWork && (
+            <>
+              <div className="flex items-center justify-between gap-2 font-mono text-[11px] opacity-65">
+                <span>
+                  {inspectedWork.categoryLabel} · {inspectedWork.year}
+                </span>
+                <span>ARCHIVE SPEC</span>
+              </div>
+              <GlassDialogTitle className="!text-[19px] !leading-snug">
+                {inspectedWork.title}
+              </GlassDialogTitle>
+              <GlassDialogDescription className="!text-[13.5px] !leading-relaxed">
+                {inspectedWork.subtitle}
+              </GlassDialogDescription>
+
+              <div className="min-h-0 space-y-3.5 overflow-y-auto pr-0.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {inspectedWork.metrics.map((m) => (
+                    <span
+                      key={m}
+                      className="rounded-lg border border-current/12 bg-current/[0.06] px-2.5 py-1 font-mono text-[11.5px] font-medium"
+                    >
+                      {m}
+                    </span>
+                  ))}
+                </div>
+
+                <p className="m-0 text-[13.5px] leading-[1.7] opacity-85">
+                  {inspectedWork.summary}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {inspectedWork.tags.map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-full border border-current/12 px-2.5 py-0.5 font-mono text-[11px] opacity-75"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <GlassDialogFooter>
+                <GlassDialogClose variant="quiet">关闭</GlassDialogClose>
+                {inspectedWork.video ? (
+                  <GlassDialogClose
+                    variant="solid"
+                    onClick={() => openModal('video', inspectedWork.video!, inspectedWork.title)}
+                  >
+                    <Play className="size-4 fill-current" />
+                    有声播放成片
+                  </GlassDialogClose>
+                ) : inspectedWork.actionHref &&
+                  !inspectedWork.actionHref.endsWith('.webp') &&
+                  !inspectedWork.actionHref.endsWith('.mp4') ? (
+                  <GlassDialogClose
+                    variant="solid"
+                    onClick={() => {
+                      window.location.href = inspectedWork.actionHref!;
+                    }}
+                  >
+                    {inspectedWork.actionLabel ?? '打开项目'}
+                  </GlassDialogClose>
+                ) : (
+                  <GlassDialogClose
+                    variant="solid"
+                    onClick={() =>
+                      openModal(
+                        'image',
+                        inspectedWork.lightImage && !isDark
+                          ? inspectedWork.lightImage
+                          : inspectedWork.image,
+                        inspectedWork.title
+                      )
+                    }
+                  >
+                    <Expand className="size-4" />
+                    高清灯箱预览
+                  </GlassDialogClose>
+                )}
+              </GlassDialogFooter>
+            </>
+          )}
+        </GlassDialogContent>
+      </GlassDialog>
     </div>
   );
 }

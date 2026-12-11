@@ -1,6 +1,6 @@
 const PAGES_ORIGIN = 'https://kkkyi7.github.io/afterentropy-site';
 const MEDIA_ORIGIN = 'https://github.com/kkkyi7/afterentropy-site/releases/download/media-v1/';
-const CACHE_VER = 'v3';
+const CACHE_VER = 'v4';
 const ALLOWED_MEDIA = new Set([
   'leica-directors-cut.mp4',
   's16-finals.mp4',

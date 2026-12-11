@@ -22,10 +22,16 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'ai-mantras');
       <i aria-hidden="true" class="rivet rivet-bl"></i>
       <i aria-hidden="true" class="rivet rivet-br"></i>
 
-      <a href="/writing/" class="link-arrow mb-5 inline-flex">← 返回专栏列表</a>
+      <a
+        href="/writing/"
+        class="mb-5 inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>返回专栏列表</span>
+      </a>
 
       <div class="mb-3 flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[var(--muted-foreground)]">
-        <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-medium text-[var(--brand-strong)]">
+        <span class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--muted)] px-2.5 py-0.5 font-medium text-[var(--foreground)]/88">
           认知与方法论
         </span>
         <span>2026-11-18</span>
@@ -36,10 +42,29 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'ai-mantras');
       <h1 class="m-0 max-w-4xl font-display text-[clamp(28px,4vw,42px)] leading-[1.2] font-normal tracking-[-0.02em] text-[var(--foreground)]">
         我的 5 条 AI 协作心法：为什么 AI 工具不值钱，且不该靠 Prompt 驯化
       </h1>
+
+      <div class="mt-6 grid grid-cols-2 divide-x divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] sm:grid-cols-4 sm:divide-y-0">
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">实战周期</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">7+ 个月高频协作</div>
+        </div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">核心沉淀</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">5 条长期准绳</div>
+        </div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">认知免疫</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">Q1–Q4 四问拆解</div>
+        </div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">上下文载体</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">结构化笔记体系</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Docs Body + Sticky TOC Rail Band -->
+  <!-- Article Body + Sticky TOC Rail Band -->
   <section class="w-full">
     <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
       <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
@@ -57,8 +82,8 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'ai-mantras');
                 class="scroll-mt-24 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--border-strong)]"
               >
                 <div class="mb-2.5 flex items-center gap-2.5">
-                  <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-mono text-[11.5px] font-semibold text-[var(--brand-strong)]">
-                    MANTRA {m.num}
+                  <span class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--muted)] px-2.5 py-0.5 font-mono text-[11.5px] font-semibold text-[var(--foreground)]">
+                    准绳 {m.num}
                   </span>
                 </div>
                 <h2 class="mt-0 mb-2 font-display text-[21px] leading-snug font-normal tracking-[-0.015em] text-[var(--foreground)]">
@@ -123,8 +148,8 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'ai-mantras');
                 href={`/writing/${item.slug}/`}
                 class="press group block rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
               >
-                <span class="font-mono text-[11px] text-[var(--brand-strong)]">{item.tag}</span>
-                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+                <span class="font-mono text-[11px] text-[var(--faint)]">{item.tag}</span>
+                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)]">
                   {item.title}
                 </div>
               </a>
@@ -132,11 +157,11 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'ai-mantras');
           </div>
         </article>
 
-        <!-- Sticky Docs Right Rail -->
+        <!-- Sticky Editorial Right Rail -->
         <aside class="hidden lg:sticky lg:top-24 lg:block">
           <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div class="mb-3 font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--faint)] uppercase">
-              On This Page
+            <div class="mb-3 font-mono text-[11.5px] font-medium tracking-[0.06em] text-[var(--faint)]">
+              本文目录
             </div>
             <nav aria-label="本文目录" class="flex flex-col gap-2">
               {toc.map((item) => (
@@ -150,10 +175,10 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'ai-mantras');
             </nav>
 
             <div class="mt-5 border-t border-[var(--border)] pt-4">
-              <div class="mb-2 font-mono text-[11px] text-[var(--faint)] uppercase">Related Tool</div>
+              <div class="mb-2 font-mono text-[11px] text-[var(--faint)]">关联工具</div>
               <a
                 href="/works/#work-agent-workbench"
-                class="block text-[13px] font-medium text-[var(--brand-strong)] hover:underline"
+                class="block text-[13px] font-medium text-[var(--foreground)] underline-offset-4 hover:underline"
               >
                 多角色 Agent 协作工作台 →
               </a>

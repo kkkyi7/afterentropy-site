@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import CommandPalette from '../components/CommandPalette.astro';
+import TopNavPill from '../components/subpages/TopNavPill';
 import '../styles/global.css';
 
 interface Props {
@@ -83,6 +84,9 @@ const NAV_ITEMS = [
           setTimeout(() => {
             window.dispatchEvent(new Event('resize'));
           }, 60);
+          setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+          }, 240);
         };
 
         applyTheme(readTheme());
@@ -93,61 +97,42 @@ const NAV_ITEMS = [
     </script>
   </head>
   <body class="bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-[var(--brand)]/20">
-    <!-- Sticky Architectural Topbar (liquidglass.onemorethink.dev/docs shell) -->
-    <header class="sticky top-0 z-40 w-full border-b border-[var(--rail)] bg-[color-mix(in_srgb,var(--background)_82%,transparent)] backdrop-blur-xl backdrop-saturate-150 transition-colors duration-200">
+    <!-- Sticky Architectural Topbar -->
+    <header class="sticky top-0 z-40 w-full border-b border-[var(--rail)] bg-[color-mix(in_srgb,var(--background)_82%,transparent)] backdrop-blur-xl backdrop-saturate-150 transition-[border-color] duration-200">
       <div class="rail-shell flex h-16 items-center justify-between gap-4 px-4 sm:px-6">
         <i aria-hidden="true" class="rivet rivet-bl"></i>
         <i aria-hidden="true" class="rivet rivet-br"></i>
 
-        <!-- Left: Geometric Afterentropy Mark + v3.0 Mono Pill -->
-        <div class="flex shrink-0 items-center gap-2.5">
+        <!-- Left: Geometric Afterentropy Mark + Studio Signature -->
+        <div class="flex shrink-0 items-center gap-2">
           <a
             href="/"
             class="press group inline-flex items-center gap-2.5 text-[var(--foreground)]"
             aria-label="Afterentropy 首页"
           >
-            <span class="relative inline-flex size-8 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors group-hover:border-[var(--brand)]/50">
+            <span class="relative inline-flex size-8 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors group-hover:border-[var(--foreground)]/40">
               <svg viewBox="0 0 24 24" class="size-4 text-[var(--foreground)]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="12 3 20 19 4 19" />
                 <line x1="7.5" y1="14" x2="16.5" y2="14" />
-                <circle cx="12" cy="9.5" r="1.25" fill="var(--brand)" stroke="none" />
+                <circle cx="12" cy="9.5" r="1.25" fill="currentColor" stroke="none" />
               </svg>
             </span>
             <span class="font-display text-[17px] leading-none font-normal tracking-[-0.015em]">
               Afterentropy
             </span>
           </a>
-          <span class="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--muted)] px-2 py-0.5 font-mono text-[10.5px] leading-none font-medium text-[var(--muted-foreground)]">
-            v3.0
+          <span class="hidden font-mono text-[11.5px] leading-none tracking-[0.02em] text-[var(--faint)] sm:inline">
+            / KIzty
           </span>
         </div>
 
-        <!-- Center: Floating Pill Nav -->
+        <!-- Center: Liquid Glass Sliding Lens Pill Nav -->
         <nav
           aria-label="主导航"
+          transition:persist="ae-top-nav"
           class="hidden md:block md:absolute md:left-1/2 md:-translate-x-1/2"
         >
-          <ul class="m-0 flex list-none items-center gap-0.5 rounded-full border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_78%,transparent)] p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeNav === item.id;
-              return (
-                <li>
-                  <a
-                    href={item.href}
-                    aria-current={isActive ? 'page' : undefined}
-                    class:list={[
-                      'press flex h-8 items-center rounded-full px-3.5 text-[13px] whitespace-nowrap transition-colors',
-                      isActive
-                        ? 'bg-[var(--muted)] font-medium text-[var(--foreground)] shadow-[inset_0_0_0_1px_var(--border)]'
-                        : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
-                    ]}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <TopNavPill client:load activeNav={activeNav} />
         </nav>
 
         <!-- Right: GitHub kkkyi7, ⌘K Search Pill, Circular Light/Dark Toggle -->
@@ -249,9 +234,9 @@ const NAV_ITEMS = [
       <slot />
     </main>
 
-    <!-- Rails & Rivets Architectural Footer -->
+    <!-- Architectural Studio Footer -->
     <footer class="mt-auto w-full border-t border-[var(--rail)] bg-[var(--background)]">
-      <div class="rail-shell grid grid-cols-2 gap-10 px-6 pt-12 pb-10 sm:px-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <div class="rail-shell grid grid-cols-2 gap-10 px-6 pt-12 pb-10 sm:px-10 lg:grid-cols-[1.55fr_1fr_1fr_1fr]">
         <i aria-hidden="true" class="rivet rivet-tl"></i>
         <i aria-hidden="true" class="rivet rivet-tr"></i>
 
@@ -261,13 +246,14 @@ const NAV_ITEMS = [
               <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="12 3 20 19 4 19" />
                 <line x1="7.5" y1="14" x2="16.5" y2="14" />
-                <circle cx="12" cy="9.5" r="1.35" fill="var(--brand)" stroke="none" />
+                <circle cx="12" cy="9.5" r="1.35" fill="currentColor" stroke="none" />
               </svg>
             </span>
             <span class="font-display text-base tracking-[-0.01em]">Afterentropy</span>
+            <span class="font-mono text-[11.5px] text-[var(--faint)]">· 熵增之后</span>
           </a>
-          <p class="m-0 max-w-[34ch] text-[13px] leading-relaxed text-[var(--muted-foreground)]">
-            熵增之后，把混沌重组为秩序。工业供应链 APS/MRP 解决方案、AI 商业影视、国潮包装与零后端交互实验。
+          <p class="m-0 max-w-[36ch] text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+            工业系统、影像实验与品牌造物。在工业供应链排程、AI 电影预演、国潮包装结构与独立工具之间，把高熵混沌重组为可交付的秩序。
           </p>
           <button
             type="button"
@@ -275,12 +261,12 @@ const NAV_ITEMS = [
             class="press mt-1 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-[11px] text-[var(--muted-foreground)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
           >
             <span>&gt;_</span>
-            <span>极客终端 CLI</span>
+            <span>工作室终端 CLI</span>
           </button>
         </div>
 
         <nav aria-label="站点导航" class="flex flex-col gap-2.5">
-          <span class="font-mono text-[11px] tracking-[0.08em] text-[var(--faint)] uppercase">Explore</span>
+          <span class="font-mono text-[11px] tracking-[0.06em] text-[var(--faint)]">站点导航</span>
           {NAV_ITEMS.map((item) => (
             <a href={item.href} class="text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
               {item.label}
@@ -289,7 +275,7 @@ const NAV_ITEMS = [
         </nav>
 
         <nav aria-label="在线实验室" class="flex flex-col gap-2.5">
-          <span class="font-mono text-[11px] tracking-[0.08em] text-[var(--faint)] uppercase">Labs</span>
+          <span class="font-mono text-[11px] tracking-[0.06em] text-[var(--faint)]">交互与专栏</span>
           <a href="/demos/aps-replay/" class="text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
             APS 排程回放器
           </a>
@@ -297,12 +283,12 @@ const NAV_ITEMS = [
             离线 PMO 甘特台
           </a>
           <a href="/writing/" class="text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
-            实测专栏与复盘
+            深度实测与复盘
           </a>
         </nav>
 
         <nav aria-label="外部联系" class="flex flex-col gap-2.5">
-          <span class="font-mono text-[11px] tracking-[0.08em] text-[var(--faint)] uppercase">Connect</span>
+          <span class="font-mono text-[11px] tracking-[0.06em] text-[var(--faint)]">创作与联系</span>
           <a
             href="https://github.com/kkkyi7"
             target="_blank"
@@ -321,7 +307,7 @@ const NAV_ITEMS = [
             href="mailto:ztianyi180@gmail.com"
             class="text-[13px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
           >
-            Email
+            Email · 邮件联系
           </a>
         </nav>
       </div>
@@ -330,8 +316,12 @@ const NAV_ITEMS = [
         <div class="rail-shell flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-[12px] text-[var(--faint)] sm:px-10">
           <i aria-hidden="true" class="rivet rivet-tl"></i>
           <i aria-hidden="true" class="rivet rivet-tr"></i>
-          <p class="m-0 font-mono">afterentropy.win · KIzty / Zenthy</p>
-          <p class="m-0 font-mono">Astro 5 · React 19 · WebGL2 Liquid Glass</p>
+          <p class="m-0 font-mono text-[var(--muted-foreground)]">
+            Afterentropy · KIzty — 工业系统、影像实验与品牌造物
+          </p>
+          <p class="m-0 font-mono text-[11.5px]">
+            afterentropy.win · 工业案例与排程示范数据均已脱敏
+          </p>
         </div>
       </div>
     </footer>

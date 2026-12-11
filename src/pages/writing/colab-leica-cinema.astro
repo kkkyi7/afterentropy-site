@@ -26,10 +26,16 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'colab-leica-cinema');
       <i aria-hidden="true" class="rivet rivet-bl"></i>
       <i aria-hidden="true" class="rivet rivet-br"></i>
 
-      <a href="/writing/" class="link-arrow mb-5 inline-flex">← 返回专栏列表</a>
+      <a
+        href="/writing/"
+        class="mb-5 inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>返回专栏列表</span>
+      </a>
 
       <div class="mb-3 flex flex-wrap items-center gap-2.5 font-mono text-[12px] text-[var(--muted-foreground)]">
-        <span class="inline-flex items-center rounded-full border border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface))] px-2.5 py-0.5 font-medium text-[var(--brand-strong)]">
+        <span class="inline-flex items-center rounded-md border border-[var(--border)] bg-[var(--muted)] px-2.5 py-0.5 font-medium text-[var(--foreground)]/88">
           AI 影视工程
         </span>
         <span>2026-11-23</span>
@@ -41,28 +47,28 @@ const otherEssays = ESSAYS.filter((e) => e.slug !== 'colab-leica-cinema');
         单卡 Colab L4 零额外花费商业大片实测：从 Blender 4.5 到满血 20 步 MiniMax H3 33B
       </h1>
 
-      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">TOTAL COST</div>
-          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--brand-strong)]">~0.80 CU</div>
+      <div class="mt-6 grid grid-cols-2 divide-x divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] sm:grid-cols-4 sm:divide-y-0">
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">总算力消耗</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">~0.80 CU</div>
         </div>
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">GPU NODE</div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">测试显卡</div>
           <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">Colab L4 · 24GB</div>
         </div>
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">FINAL CUT</div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">成片规格</div>
           <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">16.5s · 1080p/24</div>
         </div>
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-          <div class="font-mono text-[11px] text-[var(--faint)]">MODELS TESTED</div>
-          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--kind-new)]">4 Models同卡横评</div>
+        <div class="px-4 py-3">
+          <div class="font-mono text-[11px] text-[var(--faint)]">横向评测</div>
+          <div class="mt-0.5 font-mono text-[16px] font-semibold text-[var(--foreground)]">4 款模型同卡实测</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Docs Body + Sticky TOC Rail Band -->
+  <!-- Article Body + Sticky TOC Rail Band -->
   <section class="w-full">
     <div class="rail-shell px-6 py-10 sm:px-10 sm:py-12">
       <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
@@ -207,8 +213,8 @@ scene.render.use_persistent_data = True    # 4K 贴图与 OptiX BVH 常驻显存
                 href={`/writing/${item.slug}/`}
                 class="press group block rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)]"
               >
-                <span class="font-mono text-[11px] text-[var(--brand-strong)]">{item.tag}</span>
-                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)] group-hover:text-[var(--brand-strong)]">
+                <span class="font-mono text-[11px] text-[var(--faint)]">{item.tag}</span>
+                <div class="mt-1.5 font-display text-[17px] leading-snug text-[var(--foreground)]">
                   {item.title}
                 </div>
               </a>
@@ -216,11 +222,11 @@ scene.render.use_persistent_data = True    # 4K 贴图与 OptiX BVH 常驻显存
           </div>
         </article>
 
-        <!-- Sticky Docs Right Rail (On This Page) -->
+        <!-- Sticky Editorial Right Rail -->
         <aside class="hidden lg:sticky lg:top-24 lg:block">
           <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div class="mb-3 font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--faint)] uppercase">
-              On This Page
+            <div class="mb-3 font-mono text-[11.5px] font-medium tracking-[0.06em] text-[var(--faint)]">
+              本文目录
             </div>
             <nav aria-label="本文目录" class="flex flex-col gap-2">
               {toc.map((item) => (
@@ -234,10 +240,10 @@ scene.render.use_persistent_data = True    # 4K 贴图与 OptiX BVH 常驻显存
             </nav>
 
             <div class="mt-5 border-t border-[var(--border)] pt-4">
-              <div class="mb-2 font-mono text-[11px] text-[var(--faint)] uppercase">Related Work</div>
+              <div class="mb-2 font-mono text-[11px] text-[var(--faint)]">关联作品</div>
               <a
                 href="/works/#work-kungfupunk-cinema"
-                class="block text-[13px] font-medium text-[var(--brand-strong)] hover:underline"
+                class="block text-[13px] font-medium text-[var(--foreground)] underline-offset-4 hover:underline"
               >
                 2026.12《功夫朋克》AI 电影预演 →
               </a>

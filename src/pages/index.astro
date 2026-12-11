@@ -2,83 +2,145 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { HomeShowcase } from '../components/showcase/HomeShowcase';
 import { METRICS } from '../data/siteData';
+
+const DISCIPLINE_ANCHORS = [
+  { num: '01', label: '老字号包装', href: '#chapter-packaging' },
+  { num: '02', label: '影像制片', href: '#chapter-cinema' },
+  { num: '03', label: '软件与排程', href: '#chapter-systems' },
+  { num: '04', label: '器物与专栏', href: '#chapter-objects' },
+];
 ---
 
 <BaseLayout title="Afterentropy" activeNav="home">
   <HomeShowcase client:only="react">
-    <!-- Lightweight SSR Fallback matching exact Hero + 3-column Rails & Rivets geometry -->
+    <!-- Seamless SSR First-Paint Fallback matching the Editorial Studio Hero & Index Bar -->
     <div slot="fallback" class="w-full bg-background text-foreground">
-      <section class="w-full border-b border-rail bg-background">
-        <div class="rail-shell px-5 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
-          <i aria-hidden="true" class="rivet rivet-tl"></i>
-          <i aria-hidden="true" class="rivet rivet-tr"></i>
-          <i aria-hidden="true" class="rivet rivet-bl"></i>
-          <i aria-hidden="true" class="rivet rivet-br"></i>
+      <section class="w-full bg-background">
+        <div class="w-full border-b border-rail">
+          <div class="rail-shell px-6 py-12 sm:px-10 md:py-16 lg:px-12">
+            <i aria-hidden="true" class="rivet rivet-tl"></i>
+            <i aria-hidden="true" class="rivet rivet-tr"></i>
+            <i aria-hidden="true" class="rivet rivet-bl"></i>
+            <i aria-hidden="true" class="rivet rivet-br"></i>
 
-          <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <div class="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-3 py-1 font-mono text-[11.5px] tracking-[0.04em] text-muted-foreground">
-              <span class="size-1.5 rounded-full bg-brand"></span>
-              <span>Afterentropy · v3.0 · 2026.12</span>
-            </div>
-            <h1 class="mt-5 font-display text-[32px] leading-[1.15] font-normal tracking-[-0.025em] text-foreground sm:text-[44px] lg:text-[52px]">
-              熵增之后，把混沌折射成秩序。
-            </h1>
-            <p class="mt-3.5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-[16.5px]">
-              工业供应链 APS 顾问 × AI 影视导演 × 独立工具与新国潮品牌实验者
-            </p>
-          </div>
+            <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+              <div class="lg:col-span-5">
+                <div class="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] text-faint uppercase">
+                  <span class="size-1.5 rounded-full bg-foreground/75"></span>
+                  <span>AFTERENTROPY — STUDIO OF KIZTY</span>
+                </div>
 
-          <div class="relative mt-8 overflow-hidden rounded-[28px] border border-border bg-stage sm:mt-10">
-            <div aria-hidden="true" class="stage-grid pointer-events-none absolute inset-0"></div>
-            <div class="relative z-10 flex flex-col items-center px-5 py-14 text-center sm:px-8">
-              <div class="h-14 w-full max-w-[360px] rounded-full border border-border-strong bg-surface/80"></div>
-              <div class="mt-6 flex flex-wrap items-center justify-center gap-3.5">
-                <a
-                  href="/demos/aps-replay/"
-                  class="inline-flex h-12 items-center rounded-full bg-[#0a6cff] px-6 text-[15px] font-semibold text-white"
+                <h1 class="mt-4 font-display text-[30px] leading-[1.16] font-normal tracking-[-0.028em] text-foreground sm:text-[38px] xl:text-[42px]">
+                  在混沌的业务与影像里，建立秩序。
+                </h1>
+
+                <p class="mt-4 text-[15px] leading-[1.78] text-muted-foreground sm:text-[15.5px]">
+                  横跨工业供应链 APS 排程建模、AI 影视全流程制片、原生桌面工具与老字号结构包装设计。拒绝概念空谈，只交付可验证的系统与器物。
+                </p>
+
+                <div class="mt-7 flex flex-wrap items-center gap-3">
+                  <a
+                    href="/works/"
+                    class="inline-flex h-12 items-center justify-center rounded-full bg-[#141518] px-6 text-[15px] font-semibold text-white dark:bg-[#26282e] dark:text-white"
+                  >
+                    浏览全部作品 (16)
+                  </a>
+                  <a
+                    href="/demos/aps-replay/"
+                    class="inline-flex h-12 items-center justify-center rounded-full border border-black/10 bg-white/60 px-6 text-[15px] font-semibold text-neutral-900 backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white"
+                  >
+                    体验排程回放器
+                  </a>
+                </div>
+
+                <nav
+                  aria-label="工作室章节索引"
+                  class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-rail pt-5 font-mono text-[12px] text-muted-foreground"
                 >
-                  体验 APS 排程回放
-                </a>
-                <a
-                  href="/works/"
-                  class="inline-flex h-12 items-center rounded-full border border-border-strong bg-surface px-6 text-[15px] font-semibold text-foreground"
-                >
-                  浏览全部 16 项作品
-                </a>
+                  {DISCIPLINE_ANCHORS.map((item, idx) => (
+                    <span class="inline-flex items-center gap-3">
+                      {idx > 0 && <span aria-hidden="true" class="text-border-strong">·</span>}
+                      <a href={item.href} class="inline-flex items-baseline gap-1.5">
+                        <span class="text-[11px] text-faint">{item.num}</span>
+                        <span>{item.label}</span>
+                      </a>
+                    </span>
+                  ))}
+                </nav>
+              </div>
+
+              <div class="lg:col-span-7">
+                <div class="rounded-[28px] border border-border bg-stage p-3 md:p-4">
+                  <div class="mb-3 flex items-center justify-between gap-2 px-1">
+                    <div class="inline-flex h-9 items-center gap-1 rounded-full bg-black/[0.05] p-1 text-xs font-semibold dark:bg-white/[0.08]">
+                      <span class="inline-flex h-7 items-center rounded-full bg-white px-3 text-neutral-900 dark:bg-neutral-700 dark:text-white">
+                        雨夜东京 · 徕卡短片
+                      </span>
+                      <span class="inline-flex h-7 items-center px-3 text-neutral-500 dark:text-neutral-400">
+                        稻香村 · 朱砂御膳
+                      </span>
+                      <span class="inline-flex h-7 items-center px-3 text-neutral-500 dark:text-neutral-400">
+                        功夫朋克 · 电影预演
+                      </span>
+                    </div>
+                    <div class="hidden font-mono text-[10.5px] tracking-[0.08em] text-faint uppercase sm:block">
+                      CINEMA · 2026 · 01 / 03
+                    </div>
+                  </div>
+
+                  <div class="dark relative aspect-[16/10] w-full overflow-hidden rounded-[20px] border border-black/10 bg-[#08090a] dark:border-white/10">
+                    <img
+                      src="/images/leica-hero.webp"
+                      alt="《雨夜东京》徕卡复古商业大片"
+                      class="size-full object-cover"
+                    />
+                    <div class="absolute inset-x-3 bottom-3 rounded-[18px] border border-white/25 bg-[#282828]/65 px-4 py-3 text-white backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:px-5 sm:py-3.5">
+                      <div class="text-[14.5px] font-medium sm:text-[15.5px]">
+                        《雨夜东京》徕卡复古商业大片
+                      </div>
+                      <div class="mt-0.5 font-mono text-[11px] text-white/72 sm:text-[11.5px]">
+                        Blender 4.5 光追 × MiniMax H3 33B · 16.5s 原生立体声
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
 
-      <div class="w-full">
-        <div class="rail-shell grid grid-cols-1 lg:grid-cols-[236px_minmax(0,1fr)] xl:grid-cols-[236px_minmax(0,1fr)_196px]">
-          <i aria-hidden="true" class="rivet rivet-tl"></i>
-          <i aria-hidden="true" class="rivet rivet-tr"></i>
-          <aside class="hidden lg:block lg:border-r lg:border-rail"></aside>
-          <div class="min-w-0">
-            <div class="grid grid-cols-1 divide-y divide-rail border-b border-rail sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4">
+        <div class="w-full border-b border-rail">
+          <div class="rail-shell">
+            <i aria-hidden="true" class="rivet rivet-bl"></i>
+            <i aria-hidden="true" class="rivet rivet-br"></i>
+            <div class="grid grid-cols-1 divide-y divide-rail sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
               {METRICS.map((metric, idx) => (
                 <div
                   class:list={[
-                    'p-5 sm:p-6',
+                    'px-6 py-6 sm:px-8 sm:py-7 lg:px-8',
                     idx % 2 === 1 && 'sm:border-l sm:border-rail',
-                    idx >= 2 && 'sm:border-t sm:border-rail xl:border-t-0',
-                    idx > 0 && 'xl:border-l xl:border-rail',
+                    idx >= 2 && 'sm:border-t sm:border-rail lg:border-t-0',
+                    idx > 0 && 'lg:border-l lg:border-rail',
                   ]}
                 >
-                  <div class="font-mono text-[24px] leading-none font-semibold text-brand-strong tabular-nums">
+                  <div class="font-mono text-[10.5px] tracking-[0.1em] text-faint uppercase">
+                    0{idx + 1} / SPEC
+                  </div>
+                  <div class="mt-2 font-display text-[26px] leading-none font-normal tracking-[-0.025em] text-foreground tabular-nums sm:text-[28px]">
                     {metric.value}
                   </div>
-                  <div class="mt-2.5 text-[13.5px] font-semibold text-foreground">{metric.label}</div>
-                  <p class="m-0 mt-1 text-[12px] leading-relaxed text-muted-foreground">{metric.note}</p>
+                  <div class="mt-2.5 text-[13.5px] font-medium text-foreground">
+                    {metric.label}
+                  </div>
+                  <p class="m-0 mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                    {metric.note}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
-          <aside class="hidden xl:block xl:border-l xl:border-rail"></aside>
         </div>
-      </div>
+      </section>
     </div>
   </HomeShowcase>
 </BaseLayout>
